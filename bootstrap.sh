@@ -208,8 +208,14 @@ set -euo pipefail
 # test_vcr_stable_order that stopped with no compiler error while the ssh session dropped,
 # and that test rebuilt and run alone passes all 8 cases. The Linux, macOS and Windows
 # releases are as 0.949.0. No release cut: only the pins moved.
-AE_PIN="0.950.0"
-AE_FETCH="v0.950.0"
+# 2026-11-28: ae 0.950.0 -> 0.951.0, a tracking-only bump, no new primitive needed and no
+# source change. 0.951.0 only adds contrib.xmp setters (interpolation, stereo separation). Verified
+# on the released 0.951.0 (aeb as installed): ae-x64 core_tests ran 60/61 under heavy host load, the
+# one failure test_vcr_bru_upstream ("InternalError: interrupted" in the QuickJS ohm-js specs, a
+# wall-clock interrupt), which fails identically on 0.949.0 there and passes on ghostbsd with 0.951.0.
+# The other language leaves were not re-run. No release cut: only the pins moved.
+AE_PIN="0.951.0"
+AE_FETCH="v0.951.0"
                        # Previous move, kept for the record: BUMPED 0.801/v0.326 -> 0.824/v0.327 (REQUIRED, not tracking).
                        # The family-wide move to 0.824.0, and a required pair
                        # again: aeb v0.326's bldr does not compile on ae 0.818+
