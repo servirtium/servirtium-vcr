@@ -552,9 +552,11 @@ public final class Vcr {
 
 // ---- converters (no server handle) --------------------------------------
 
-/// HAR 1.2 capture -> Servirtium markdown tape.
-public func harImport(_ harPath: String, _ tapePath: String) throws {
-    try check(aether_vcr_embed_har_import(harPath, tapePath), "harImport")
+/// HAR 1.2 capture -> Servirtium markdown tape, keeping one origin's entries
+/// ("scheme://host[:port]"; "" for the capture's only one). Throws on
+/// failure, a capture of several origins with none named among them.
+public func harImport(_ harPath: String, _ tapePath: String, origin: String = "") throws {
+    try check(aether_vcr_embed_har_import(harPath, tapePath, origin), "harImport")
 }
 
 /// Servirtium markdown tape -> HAR 1.2 JSON.

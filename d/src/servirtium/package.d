@@ -138,7 +138,7 @@ private extern (C) nothrow @nogc {
     void  aether_vcr_embed_clear_format_options(void* h);
 
     // converters (no handle)
-    char* aether_vcr_embed_har_import(const(char)* harPath, const(char)* tapePath);
+    char* aether_vcr_embed_har_import(const(char)* harPath, const(char)* tapePath, const(char)* origin);
     char* aether_vcr_embed_har_export(const(char)* tapePath, const(char)* harPath);
 
     // every returned char* is released with this
@@ -630,9 +630,12 @@ struct Vcr {
 
 // ---- converters (no server handle) --------------------------------------
 
-/// HAR 1.2 capture -> Servirtium markdown tape. Throws VcrException on failure.
-void harImport(string harPath, string tapePath) {
-    check(aether_vcr_embed_har_import(harPath.toStringz, tapePath.toStringz),
+/// HAR 1.2 capture -> Servirtium markdown tape, keeping one origin's entries
+/// ("scheme://host[:port]"; "" for the capture's only one). Throws
+/// VcrException on failure, a capture of several origins with none named
+/// among them.
+void harImport(string harPath, string tapePath, string origin = "") {
+    check(aether_vcr_embed_har_import(harPath.toStringz, tapePath.toStringz, origin.toStringz),
           "harImport");
 }
 

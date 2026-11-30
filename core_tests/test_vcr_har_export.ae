@@ -25,7 +25,7 @@ fail(msg: string) {
 main() {
     println("=== HAR export + round-trip ===\n")
 
-    e1 = vcr.har_import(HAR_IN, TAPE_A)
+    _s1, e1 = vcr.har_import(HAR_IN, TAPE_A, "")
     if e1 != "" { fail("import sample.har: ${e1}") }
 
     e2 = vcr.har_export(TAPE_A, HAR_B)
@@ -40,7 +40,7 @@ main() {
     if string.contains(har, "ok-body") != 1 { fail("har missing response body") }
     if string.contains(har, "\"log\"") != 1 { fail("har missing log root") }
 
-    e3 = vcr.har_import(HAR_B, TAPE_C)
+    _s3, e3 = vcr.har_import(HAR_B, TAPE_C, "")
     if e3 != "" { fail("re-import harB -> tapeC: ${e3}") }
 
     a, aerr = fs.read(TAPE_A)

@@ -225,7 +225,9 @@ Every failure is raised with `error` and a **struct**, never a bare string:
 
 ## HAR
 
-`(servirtium/har-import "capture.har" "tapes/api.md")` and
+`(servirtium/har-import "capture.har" "tapes/api.md")` (with a third
+argument, `"https://api.example.com"`, to pick one origin of a capture that
+has several) and
 `(servirtium/har-export "tapes/api.md" "capture.har")` convert between HAR 1.2
 and tapes (no server needed).
 

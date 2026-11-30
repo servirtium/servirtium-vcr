@@ -542,9 +542,12 @@ private:
 
 // ---- converters (no server) ---------------------------------------------
 
-// HAR 1.2 capture -> Servirtium markdown tape. Throws Error on failure.
-inline void har_import(const std::string& har_path, const std::string& tape_path) {
-    detail::check(sv_har_import(har_path.c_str(), tape_path.c_str()), "har_import");
+// HAR 1.2 capture -> Servirtium markdown tape, keeping one origin's entries
+// ("scheme://host[:port]"; "" for the capture's only one). Throws Error on
+// failure, a capture of several origins with none named among them.
+inline void har_import(const std::string& har_path, const std::string& tape_path,
+                       const std::string& origin = "") {
+    detail::check(sv_har_import(har_path.c_str(), tape_path.c_str(), origin.c_str()), "har_import");
 }
 
 // Servirtium markdown tape -> HAR 1.2 JSON. Throws Error on failure.

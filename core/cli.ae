@@ -5,7 +5,7 @@
 //
 //   servirtium serve  <tape.md>[,more.md...] [port] [--ordered]   replay tape(s) as a live server (default port 8080)
 //   servirtium check  [--canonical] <tape.md> ...    lint tapes: parse clean? (exit 0/1)
-//   servirtium import <in.har> <out.md>              HAR capture -> Servirtium tape
+//   servirtium import <in.har> <out.md> [--origin O] HAR capture -> Servirtium tape (one origin's entries)
 //   servirtium export <in.md>  <out.har>             Servirtium tape -> HAR capture
 //   servirtium convert bru <collection> <out-dir> [--env NAME]
 //                                                    Bruno collection's examples -> tapes, no network
@@ -55,7 +55,8 @@ usage() {
     println("  servirtium serve  <tape.md>[,more.md...] [port] [--ordered]")
     println("                                                   replay tape(s) as a live server (default port 8080)")
     println("  servirtium check  [--canonical] <tape.md> ...    lint: tapes parse clean (exit 0/1)")
-    println("  servirtium import <in.har> <out.md>              HAR capture -> Servirtium tape")
+    println("  servirtium import <in.har> <out.md> [--origin O] HAR capture -> Servirtium tape")
+    println("                                                   (O: scheme://host[:port], needed when the capture has several)")
     println("  servirtium export <in.md>  <out.har>             Servirtium tape -> HAR capture")
     println("  servirtium convert bru <collection> <out-dir> [--env NAME]")
     println("                                                   Bruno collection's examples -> tapes (no network)")
@@ -349,6 +350,42 @@ run_import_bru(argc: int) {
     exit(0)
 }
 
+// import <in.har> <out.md> [--origin O] — a HAR capture to a tape, keeping
+// one origin's entries (vcr.har_import says which, and what it skips).
+// Flags and positionals may mix.
+run_import(argc: int) {
+    src = ""
+    dst = ""
+    origin = ""
+    i = 2
+    while i < argc {
+        a = os.args_get(i)
+        if string.equals(a, "--origin") == 1 {
+            i = i + 1
+            if i >= argc { usage(); exit(2) }
+            origin = os.args_get(i)
+        } else if string.length(src) == 0 {
+            src = a
+        } else if string.length(dst) == 0 {
+            dst = a
+        } else {
+            usage()
+            exit(2)
+        }
+        i = i + 1
+    }
+    if string.length(dst) == 0 { usage(); exit(2) }
+    summary, err = vcr.har_import(src, dst, origin)
+    if err != "" {
+        println("servirtium: ${err}")
+        if string.contains(err, "more than one origin") == 1 { println("(choose one with --origin)") }
+        exit(1)
+    }
+    println("servirtium: imported ${src} -> ${dst}")
+    println(summary)
+    exit(0)
+}
+
 main() {
     // aether_args_get(0) is argv0; the sub-command and its args follow.
     argc = os.args_count()
@@ -363,15 +400,7 @@ main() {
     if string.equals(cmd, "import-bru") == 1 { run_import_bru(argc) }
     if string.equals(cmd, "convert") == 1 { run_convert(argc) }
 
-    if string.equals(cmd, "import") == 1 {
-        if argc < 4 { usage(); exit(2) }
-        src = os.args_get(2)
-        dst = os.args_get(3)
-        err = vcr.har_import(src, dst)
-        if err != "" { println("servirtium: ${err}"); exit(1) }
-        println("servirtium: imported ${src} -> ${dst}")
-        exit(0)
-    }
+    if string.equals(cmd, "import") == 1 { run_import(argc) }
     if string.equals(cmd, "export") == 1 {
         if argc < 4 { usage(); exit(2) }
         src = os.args_get(2)

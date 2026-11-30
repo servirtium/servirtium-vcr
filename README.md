@@ -191,11 +191,14 @@ ABI calls are wrapped by some bindings only (see
   - `servirtium check [--canonical] <tape.md> ...` lints tapes — parse-clean
     (exit 0/1, pre-commit friendly), and `--canonical` additionally requires
     libservirtium_vcr emitter's compact byte-form (what the goldens are).
-  - `servirtium import <in.har> <out.md>` / `export <in.md> <out.har>` — the
+  - `servirtium import <in.har> <out.md> [--origin O]` / `export <in.md> <out.har>` — the
     **HAR bridge**: convert between the HTTP Archive format (Chrome DevTools /
     Fiddler / Charles / Postman exports) and Servirtium tapes. Capture real
     traffic in a browser or proxy, convert the `.har` once, and replay it as a
-    tape under any binding. (A CLI rather than a per-binding call: it's a
+    tape under any binding. A tape is one origin's: when a capture has several
+    (a page's API, CDN, analytics) `--origin https://api.example.com` picks
+    one, and the import says what it kept and what it skipped (other origins,
+    websockets, `data:` URLs, aborted requests). (A CLI rather than a per-binding call: it's a
     convert-once-offline step, not a test-time operation — though
     `har_import`/`har_export` are also in the C ABI, and the C, C++, Crystal, D,
     Janet, Julia and Swift bindings wrap them.)

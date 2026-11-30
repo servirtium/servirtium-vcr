@@ -313,9 +313,11 @@ void sv_discard(sv_vcr *vcr, const char *tape_path);
 
 /* ---- converters (no server handle) ------------------------------------- */
 
-/* HAR 1.2 capture -> Servirtium markdown tape. Returns an owned error
- * string — EMPTY means OK. */
-sv_str sv_har_import(const char *har_path, const char *tape_path);
+/* HAR 1.2 capture -> Servirtium markdown tape, keeping one origin's entries:
+ * origin is "scheme://host[:port]", or NULL / "" for the capture's only one
+ * (a capture of several with none named is an error listing them). Returns
+ * an owned error string — EMPTY means OK. */
+sv_str sv_har_import(const char *har_path, const char *tape_path, const char *origin);
 
 /* Servirtium markdown tape -> HAR 1.2 JSON. EMPTY error means OK. */
 sv_str sv_har_export(const char *tape_path, const char *har_path);

@@ -103,7 +103,7 @@ void  aether_vcr_embed_clear_untaped(void *h);
 void  aether_vcr_embed_clear_format_options(void *h);
 
 /* converters (no handle) */
-char *aether_vcr_embed_har_import(const char *har_path, const char *tape_path);
+char *aether_vcr_embed_har_import(const char *har_path, const char *tape_path, const char *origin);
 char *aether_vcr_embed_har_export(const char *tape_path, const char *har_path);
 
 /* every returned char* is released with this */

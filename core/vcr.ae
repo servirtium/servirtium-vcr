@@ -4459,19 +4459,6 @@ har_int(obj: ptr, key: string) -> int {
     return json.json_get_int(v)
 }
 
-// Path (+query) of an absolute URL: "https://h/a/b?x=1" -> "/a/b?x=1".
-har_url_path(url: string) -> string {
-    if string.length(url) == 0 { return "/" }
-    scheme = string.index_of(url, "://")
-    if scheme >= 0 {
-        rest = scheme + 3
-        slash = string.index_of_from(url, "/", rest)
-        if slash < 0 { return "/" }
-        return string.substring(url, slash, string.length(url))
-    }
-    return url
-}
-
 // Headers that must not land in a tape: HTTP/2 pseudo-headers (":authority",
 // ...) and hop-by-hop / transport headers the recorder also omits.
 har_skip_header(name: string) -> int {
@@ -4508,76 +4495,386 @@ har_headers_block(msg: ptr) -> string {
     return out
 }
 
-// request.postData.text verbatim, or "".
+// request.postData as the body sent: its text verbatim; failing that, a
+// form's params form-encoded (some tools save a urlencoded form only as
+// params). "" otherwise, a multipart form's params included: its boundary
+// is not in the HAR, so its body cannot be rebuilt (har_import warns).
 har_post_body(req: ptr) -> string {
     if req == null { return "" }
     pd = json.json_object_get_raw(req, "postData")
     if pd == null { return "" }
-    return har_str(pd, "text")
+    text = har_str(pd, "text")
+    if string.length(text) > 0 { return text }
+    if string.contains(string.to_lower(har_str(pd, "mimeType")), "x-www-form-urlencoded") != 1 { return "" }
+    params = json.json_object_get_raw(pd, "params")
+    if params == null || json.json_type(params) != 4 { return "" }
+    out = string.copy("")
+    n = json.json_array_size(params)
+    i = 0
+    while i < n {
+        p = json.json_array_get_raw(params, i)
+        if i > 0 { out = string_concat(out, "&") }
+        out = string_concat(out, har_form_encode(har_str(p, "name")))
+        out = string_concat(out, "=")
+        out = string_concat(out, har_form_encode(har_str(p, "value")))
+        i = i + 1
+    }
+    return out
 }
 
-// Import `har_path` and write the equivalent tape to `tape_path`. Returns "" on
-// success, else a human-readable error.
-har_import(har_path: string, tape_path: string) -> string {
+// 1 when postData is a multipart form saved without its text.
+har_post_body_lost(req: ptr) -> int {
+    if req == null { return 0 }
+    pd = json.json_object_get_raw(req, "postData")
+    if pd == null { return 0 }
+    if string.length(har_str(pd, "text")) > 0 { return 0 }
+    if string.contains(string.to_lower(har_str(pd, "mimeType")), "multipart/") == 1 { return 1 }
+    return 0
+}
+
+// application/x-www-form-urlencoded (the WHATWG URL standard's
+// serializer): ASCII alphanumerics and *-._ as they are, a space as +,
+// every other byte %XX.
+har_form_encode(s: string) -> string {
+    hexd = "0123456789ABCDEF"
+    out = string.copy("")
+    n = string.length(s)
+    i = 0
+    while i < n {
+        c = string.char_at(s, i)
+        if c < 0 { c = c + 256 }
+        if (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 42 || c == 45 || c == 46 || c == 95 {
+            out = string_concat(out, string.from_char(c))
+        } else if c == 32 {
+            out = string_concat(out, "+")
+        } else {
+            out = string_concat(out, "%")
+            out = string_concat(out, string.from_char(string.char_at(hexd, c / 16)))
+            out = string_concat(out, string.from_char(string.char_at(hexd, c % 16)))
+        }
+        i = i + 1
+    }
+    return out
+}
+
+// A URL's scheme, lower-cased, or "" when it has none.
+har_scheme(url: string) -> string {
+    at = string.index_of(url, ":")
+    if at <= 0 { return "" }
+    return string.to_lower(string.substring(url, 0, at))
+}
+
+// The origin of an http(s) URL as "scheme://host[:port]": scheme and host
+// lower-cased, any user info dropped, the scheme's default port (80, 443)
+// left out, and whatever follows the authority ignored, so a loosely
+// written origin ("HTTPS://Api.Example.com:443/") reads as its URLs' do.
+// "" for a URL that is not http(s).
+har_origin(url: string) -> string {
+    scheme = har_scheme(url)
+    if !(string.equals(scheme, "http") == 1 || string.equals(scheme, "https") == 1) { return "" }
+    start = string.index_of(url, "://")
+    if start < 0 { return "" }
+    start = start + 3
+    n = string.length(url)
+    end = start
+    while end < n {
+        c = string.char_at(url, end)
+        if c == 47 || c == 63 || c == 35 { break }          // '/', '?', '#'
+        end = end + 1
+    }
+    auth = string.substring(url, start, end)
+    userinfo = string.index_of(auth, "@")
+    if userinfo >= 0 { auth = string.substring(auth, userinfo + 1, string.length(auth)) }
+    auth = string.to_lower(auth)
+    // A port follows the last ':' outside an IPv6 literal's brackets.
+    close = string.index_of(auth, "]")
+    colon = -1
+    k = string.length(auth) - 1
+    while k > close {
+        if string.char_at(auth, k) == 58 { colon = k; break }
+        k = k - 1
+    }
+    if colon >= 0 {
+        port = string.substring(auth, colon + 1, string.length(auth))
+        if (string.equals(scheme, "http") == 1 && string.equals(port, "80") == 1) ||
+            (string.equals(scheme, "https") == 1 && string.equals(port, "443") == 1) ||
+            string.length(port) == 0 {
+            auth = string.substring(auth, 0, colon)
+        }
+    }
+    return "${scheme}://${auth}"
+}
+
+// Path (+query) of an absolute URL: "https://h/a/b?x=1" -> "/a/b?x=1".
+har_url_path(url: string) -> string {
+    if string.length(url) == 0 { return "/" }
+    scheme = string.index_of(url, "://")
+    if scheme >= 0 {
+        rest = scheme + 3
+        n = string.length(url)
+        i = rest
+        while i < n {
+            c = string.char_at(url, i)
+            if c == 47 { return string.substring(url, i, n) }   // '/'
+            if c == 63 { return string_concat("/", string.substring(url, i, n)) }  // "?x" -> "/?x"
+            i = i + 1
+        }
+        return "/"
+    }
+    return url
+}
+
+// What an entry is, for import: "websocket", "not http(s)", "without a
+// response", or "" for an HTTP exchange that can be replayed.
+har_entry_kind(entry: ptr) -> string {
+    req = json.json_object_get_raw(entry, "request")
+    resp = json.json_object_get_raw(entry, "response")
+    url = har_str(req, "url")
+    scheme = har_scheme(url)
+    if string.equals(har_str(entry, "_resourceType"), "websocket") == 1 ||
+        string.equals(scheme, "ws") == 1 || string.equals(scheme, "wss") == 1 ||
+        har_int(resp, "status") == 101 {
+        return "websocket"
+    }
+    if string.equals(scheme, "http") != 1 && string.equals(scheme, "https") != 1 { return "not http(s)" }
+    if resp == null || har_int(resp, "status") <= 0 { return "without a response" }
+    return ""
+}
+
+// The origin an entry counts toward: an http(s) one that is not a
+// websocket (a request without a response counts, as it is that origin's).
+har_entry_origin(entry: ptr) -> string {
+    kind = har_entry_kind(entry)
+    if string.equals(kind, "websocket") == 1 || string.equals(kind, "not http(s)") == 1 { return "" }
+    return har_origin(har_str(json.json_object_get_raw(entry, "request"), "url"))
+}
+
+// "  origin (N entries)" a line each, in the order the capture first has them.
+har_origins_listing(entries: ptr) -> string {
+    seen = string.copy("\n")
+    out = string.copy("")
+    n = json.json_array_size(entries)
+    i = 0
+    while i < n {
+        o = har_entry_origin(json.json_array_get_raw(entries, i))
+        if string.length(o) > 0 && string.contains(seen, "\n${o}\n") != 1 {
+            seen = string_concat(seen, "${o}\n")
+            count = 0
+            j = i
+            while j < n {
+                if string.equals(har_entry_origin(json.json_array_get_raw(entries, j)), o) == 1 { count = count + 1 }
+                j = j + 1
+            }
+            noun = "entries"
+            if count == 1 { noun = "entry" }
+            out = string_concat(out, "\n  ${o} (${count} ${noun})")
+        }
+        i = i + 1
+    }
+    return out
+}
+
+// The capture's one origin, or "" when it has none or more than one.
+har_only_origin(entries: ptr) -> string {
+    only = ""
+    n = json.json_array_size(entries)
+    i = 0
+    while i < n {
+        o = har_entry_origin(json.json_array_get_raw(entries, i))
+        if string.length(o) > 0 {
+            if string.length(only) == 0 { only = o }
+            else if string.equals(only, o) != 1 { return "" }
+        }
+        i = i + 1
+    }
+    return only
+}
+
+// A response's Location made relative when it points into `origin`, so a
+// test client following the redirect comes back to the stub, not to the
+// recorded host. Another origin's Location is left as it is.
+har_relative_location(block: string, origin: string) -> string {
+    out = string.copy("")
+    blen = string.length(block)
+    cursor = 0
+    while cursor < blen {
+        nl = string.index_of_from(block, "\n", cursor)
+        line_end = blen
+        if nl >= 0 { line_end = nl }
+        line = string.substring(block, cursor, line_end)
+        colon = string.index_of(line, ": ")
+        if colon > 0 && icmp_rt(string.substring(line, 0, colon), "Location") == 0 {
+            value = string.substring(line, colon + 2, string.length(line))
+            if string.equals(har_origin(value), origin) == 1 {
+                line = string_concat(string.substring(line, 0, colon + 2), har_url_path(value))
+            }
+        }
+        out = string_concat(out, line)
+        out = string_concat(out, "\n")
+        if nl < 0 { break }
+        cursor = nl + 1
+    }
+    return out
+}
+
+// Import `har_path` and write the equivalent tape to `tape_path`, keeping
+// the entries of one origin: `origin` ("scheme://host[:port]", loosely
+// written is fine), or, when it is "", the capture's only origin. A tape
+// holds paths, not hosts, so two origins' entries cannot share one: a
+// capture of several (a page's API, its CDN, its analytics) with no origin
+// named is refused, listing them. Entries that cannot be replayed are
+// skipped: websockets, URLs that are not http(s) (data:, blob:, an
+// extension's), and requests that never had a response (status 0:
+// aborted, blocked, failed).
+//
+// Returns (summary, ""): what was imported and skipped, and warnings (a
+// response or a multipart form saved without its body); or ("", error),
+// with no tape written.
+har_import(har_path: string, tape_path: string, origin: string) -> (string, string) {
     src, rerr = fs.read(har_path)
-    if rerr != "" { return string_concat("har import: cannot read har file: ", rerr) }
+    if rerr != "" { return "", string_concat("har import: cannot read har file: ", rerr) }
     root, perr = json.parse(src)
-    if root == null { return string_concat("har import: invalid JSON: ", perr) }
+    if root == null { return "", string_concat("har import: invalid JSON: ", perr) }
 
     log = json.json_object_get_raw(root, "log")
-    if log == null { json.json_free(root); return "har import: missing 'log' object" }
+    if log == null { json.json_free(root); return "", "har import: missing 'log' object" }
     entries = json.json_object_get_raw(log, "entries")
     if entries == null || json.json_type(entries) != 4 {
         json.json_free(root)
-        return "har import: missing 'log.entries' array"
+        return "", "har import: missing 'log.entries' array"
+    }
+
+    want = ""
+    if string.length(origin) > 0 {
+        want = har_origin(origin)
+        if string.length(want) == 0 {
+            json.json_free(root)
+            return "", "har import: '${origin}' is not an http(s) origin"
+        }
+        found = 0
+        n0 = json.json_array_size(entries)
+        k = 0
+        while k < n0 {
+            if string.equals(har_entry_origin(json.json_array_get_raw(entries, k)), want) == 1 { found = 1; break }
+            k = k + 1
+        }
+        if found == 0 {
+            listing = har_origins_listing(entries)
+            json.json_free(root)
+            return "", "har import: no entries from ${want}; the capture has:${listing}"
+        }
+    } else {
+        want = har_only_origin(entries)
+        if string.length(want) == 0 {
+            listing = har_origins_listing(entries)
+            json.json_free(root)
+            if string.length(listing) == 0 { return "", "har import: no http(s) entries" }
+            return "", "har import: the capture has more than one origin; name the one to import:${listing}"
+        }
     }
 
     // A server-less VCR of its own for the conversion: nothing shared.
     key = new_vcr(null)
 
+    kept = 0
+    other = 0
+    sockets = 0
+    nonhttp = 0
+    noresp = 0
+    bodiless = string.copy("")
+    lost_forms = string.copy("")
     n = json.json_array_size(entries)
     i = 0
     while i < n {
         entry = json.json_array_get_raw(entries, i)
+        kind = har_entry_kind(entry)
         req = json.json_object_get_raw(entry, "request")
         resp = json.json_object_get_raw(entry, "response")
+        url = har_str(req, "url")
+        if string.equals(kind, "websocket") == 1 { sockets = sockets + 1 }
+        else if string.equals(kind, "not http(s)") == 1 { nonhttp = nonhttp + 1 }
+        else if string.equals(har_origin(url), want) != 1 { other = other + 1 }
+        else if string.equals(kind, "without a response") == 1 { noresp = noresp + 1 }
+        else {
+            method = har_str(req, "method")
+            path = har_url_path(url)
+            req_body = har_post_body(req)
+            if har_post_body_lost(req) == 1 {
+                lost_forms = string_concat(lost_forms, "${method} ${path}, ")
+            }
 
-        method = har_str(req, "method")
-        path = har_url_path(har_str(req, "url"))
-        req_body = har_post_body(req)
+            status = har_int(resp, "status")
+            content = json.json_object_get_raw(resp, "content")
+            mime = har_str(content, "mimeType")
+            enc = har_str(content, "encoding")
+            body = har_str(content, "text")
+            if string.length(body) == 0 && har_int(content, "size") > 0 {
+                bodiless = string_concat(bodiless, "${method} ${path}, ")
+            }
+            ctype = mime
+            if string.equals(enc, "base64") == 1 {
+                base = mime
+                if string.length(base) == 0 { base = "application/octet-stream" }
+                ctype = string_concat(base, " base64 below")
+            }
+            has_ct = 0
+            if string.length(ctype) > 0 { has_ct = 1 }
 
-        status = har_int(resp, "status")
-        content = json.json_object_get_raw(resp, "content")
-        mime = har_str(content, "mimeType")
-        enc = har_str(content, "encoding")
-        body = har_str(content, "text")
-        ctype = mime
-        if string.equals(enc, "base64") == 1 {
-            base = mime
-            if string.length(base) == 0 { base = "application/octet-stream" }
-            ctype = string_concat(base, " base64 below")
+            // Request headers intentionally omitted (see the header note above).
+            tape_append_k(key, method, path, status, body, ctype, has_ct, "", req_body)
+            set_resp_headers_k(key, kept, har_relative_location(har_headers_block(resp), want))
+            kept = kept + 1
         }
-        has_ct = 0
-        if string.length(ctype) > 0 { has_ct = 1 }
-
-        // Request headers intentionally omitted (see the header note above).
-        tape_append_k(key, method, path, status, body, ctype, has_ct, "", req_body)
-        set_resp_headers_k(key, i, har_headers_block(resp))
         i = i + 1
     }
     json.json_free(root)
 
+    noun = "interactions"
+    if kept == 1 { noun = "interaction" }
+    summary = "${kept} ${noun} from ${want}"
+    skipped = string.copy("")
+    if other > 0 { skipped = string_concat(skipped, ", ${other} from another origin") }
+    if noresp > 0 { skipped = string_concat(skipped, ", ${noresp} without a response") }
+    if nonhttp > 0 { skipped = string_concat(skipped, ", ${nonhttp} not http(s)") }
+    if sockets > 0 { skipped = string_concat(skipped, ", ${sockets} websocket") }
+    if string.length(skipped) > 0 {
+        summary = string_concat(summary, "\nskipped: ")
+        summary = string_concat(summary, string.substring(skipped, 2, string.length(skipped)))
+    }
+    summary = string_concat(summary, har_warning(bodiless, "response", "responses", "saved without its body", "saved without their bodies", "export the HAR with content"))
+    summary = string_concat(summary, har_warning(lost_forms, "multipart form", "multipart forms", "saved without its body", "saved without their bodies", "the request body is left empty"))
+
+    if kept == 0 {
+        free_vcr(key)
+        return "", "har import: nothing from ${want} to import\n${summary}"
+    }
+
     blob = emit_tape_k(key)
     emit_err = key.tape.emit_error
     free_vcr(key)                                       // the scratch VCR is ours
-    if emit_err != "" { return emit_err }
+    if emit_err != "" { return "", emit_err }
     derr = ensure_parent_dir(tape_path)
     if derr != "" {
-        return string_concat("har import: cannot create tape dir: ", derr)
+        return "", string_concat("har import: cannot create tape dir: ", derr)
     }
     werr = fs.write(tape_path, blob)
-    if werr != "" { return string_concat("har import: cannot write tape: ", werr) }
-    return ""
+    if werr != "" { return "", string_concat("har import: cannot write tape: ", werr) }
+    return summary, ""
+}
+
+// "\nwarning: N <noun> <said> (A, B): <advice>" for a list of "A, B, "
+// interactions, or "" for an empty one.
+har_warning(list: string, one: string, many: string, said_one: string, said_many: string, advice: string) -> string {
+    if string.length(list) == 0 { return "" }
+    count = 0
+    at = string.index_of(list, ", ")
+    while at >= 0 {
+        count = count + 1
+        at = string.index_of_from(list, ", ", at + 2)
+    }
+    names = string.substring(list, 0, string.length(list) - 2)
+    if count == 1 { return "\nwarning: 1 ${one} ${said_one} (${names}): ${advice}" }
+    return "\nwarning: ${count} ${many} ${said_many} (${names}): ${advice}"
 }
 
 // ---- HAR export (Servirtium markdown tape -> HTTP Archive JSON) ----

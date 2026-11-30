@@ -122,7 +122,7 @@ lib LibVcr
   fun clear_format_options = aether_vcr_embed_clear_format_options(h : Void*) : Void
 
   # Converters (no handle).
-  fun har_import = aether_vcr_embed_har_import(har : LibC::Char*, tape : LibC::Char*) : LibC::Char*
+  fun har_import = aether_vcr_embed_har_import(har : LibC::Char*, tape : LibC::Char*, origin : LibC::Char*) : LibC::Char*
   fun har_export = aether_vcr_embed_har_export(tape : LibC::Char*, har : LibC::Char*) : LibC::Char*
 
   # Every char* the ABI returns is caller-owned; release it with this.
@@ -271,9 +271,11 @@ module Servirtium
     result
   end
 
-  # HAR 1.2 capture -> Servirtium markdown tape. Raises Error on failure.
-  def self.har_import(har_path : String, tape_path : String) : Nil
-    err = take(LibVcr.har_import(har_path, tape_path))
+  # HAR 1.2 capture -> Servirtium markdown tape, keeping one origin's entries
+  # ("scheme://host[:port]"; "" for the capture's only one). Raises Error on
+  # failure, a capture of several origins with none named among them.
+  def self.har_import(har_path : String, tape_path : String, origin : String = "") : Nil
+    err = take(LibVcr.har_import(har_path, tape_path, origin))
     raise Error.new("har_import: #{err}") unless err.empty?
   end
 

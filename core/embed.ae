@@ -362,9 +362,14 @@ vcr_embed_redact_json_field(s: ptr, field: int, name: string, replacement: strin
 }
 
 // Convert a HAR 1.2 capture to a Servirtium markdown tape (no server handle —
-// this is a pure file->file transform). Returns "" on success, else an error.
-vcr_embed_har_import(har_path: string, tape_path: string) -> ptr {
-    return vcr_embed_dup(vcr.har_import(har_path, tape_path))
+// this is a pure file->file transform), keeping one origin's entries:
+// `origin` ("scheme://host[:port]"), or "" for the capture's only one (a
+// capture of several with none named is refused, the error listing them).
+// Returns "" on success, else an error; vcr.har_import's summary of what was
+// skipped is the CLI's to print.
+vcr_embed_har_import(har_path: string, tape_path: string, origin: string) -> ptr {
+    _summary, err = vcr.har_import(har_path, tape_path, origin)
+    return vcr_embed_dup(err)
 }
 
 // Convert a Bruno collection's examples into tapes under out_dir (no network,

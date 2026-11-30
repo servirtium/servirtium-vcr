@@ -1,0 +1,164 @@
+// HAR import of a browser's capture: what a DevTools "Save all as HAR" holds
+// beyond one service's clean traffic. core_tests/tapes/browser.har has, in
+// order:
+//   GET  https://api.example.com/api/items?page=1  200 JSON
+//   GET  https://cdn.example.net/app.js            200 (another origin)
+//   POST https://API.example.com:443/api/login     204, the form only as
+//        postData.params (no text): user="a b", pw="x&y=z"
+//   GET  https://api.example.com/api/old           302 to the same origin
+//   GET  https://api.example.com/api/away          301 to another origin
+//   GET  https://api.example.com/api/slow          status 0 (aborted)
+//   GET  data:image/png;base64,...                 (not http(s))
+//   GET  wss://api.example.com/socket              101 (a websocket)
+//   GET  https://api.example.com/api/big           200, saved without its body
+//
+// The import must:
+//   - refuse a capture of more than one origin when none is named, listing
+//     each origin with its entry count (paths from two hosts would collide);
+//   - refuse an origin the capture does not have, listing those it has;
+//   - with the origin named (any case, default port, trailing slash), keep
+//     only that origin's entries; skip the aborted, the non-HTTP and the
+//     websocket ones; and say so in its summary;
+//   - rebuild a form body from postData.params, form-encoded;
+//   - make a same-origin redirect's Location relative, so a test client
+//     follows it to the stub, and leave another origin's absolute;
+//   - warn of a response saved without its body;
+//   - still import a single-origin capture with no origin named.
+
+import core.vcr
+import std.string
+import std.fs
+import std.http
+import std.http.client
+
+extern exit(code: int)
+
+const HAR_PATH  = "core_tests/tapes/browser.har"
+const ONE_PATH  = "core_tests/tapes/sample.har"
+const FIREFOX_PATH = "core_tests/tapes/firefox.har"
+const TAPE_PATH = "target/core_tests/har_imported_browser.md"
+const PORT      = 18116
+
+fail(msg: string) {
+    println("FAIL: ${msg}")
+    exit(1)
+}
+
+want(text: string, needle: string, label: string) {
+    if string.contains(text, needle) != 1 {
+        fail("${label}: expected to find '${needle}' in:\n${text}")
+    }
+}
+
+reject(text: string, needle: string, label: string) {
+    if string.contains(text, needle) == 1 {
+        fail("${label}: '${needle}' should NOT be in:\n${text}")
+    }
+}
+
+get_(path: string) -> (int, string) {
+    creq = client.request("GET", "http://127.0.0.1:${PORT}${path}")
+    if creq == null { fail("client.request returned null") }
+    _fr = client.set_follow_redirects(creq, 0)
+    cresp, cerr = client.send_request(creq)
+    client.request_free(creq)
+    if cerr != "" { fail("client transport: ${cerr}") }
+    status = client.response_status(cresp)
+    loc = client.response_header(cresp, "Location")
+    client.response_free(cresp)
+    return status, loc
+}
+
+main() {
+    println("=== HAR import of a browser capture ===\n")
+    _r = fs.unlink(TAPE_PATH)
+
+    // No origin named: two in the capture, so no tape, and each listed.
+    sum0, err0 = vcr.har_import(HAR_PATH, TAPE_PATH, "")
+    if err0 == "" { fail("a two-origin capture imported with no origin named: ${sum0}") }
+    want(err0, "more than one origin", "two origins refused")
+    want(err0, "https://api.example.com (6 entries)", "api origin listed with its count")
+    want(err0, "https://cdn.example.net (1 entry)", "cdn origin listed with its count")
+    reject(err0, "data:", "a data: URL is no origin")
+    reject(err0, "wss:", "a websocket is no origin")
+    if fs.exists(TAPE_PATH) == 1 { fail("a refused import wrote a tape") }
+    println("PASS: two origins and none named: refused, both listed")
+
+    // An origin the capture lacks.
+    _s1, err1 = vcr.har_import(HAR_PATH, TAPE_PATH, "https://nowhere.example.com")
+    want(err1, "no entries from https://nowhere.example.com", "a missing origin refused")
+    want(err1, "https://api.example.com (6 entries)", "a missing origin: the capture's listed")
+    println("PASS: an origin not in the capture: refused, the capture's listed")
+
+    // The api origin, named loosely: case, default port, a trailing path.
+    sum, err = vcr.har_import(HAR_PATH, TAPE_PATH, "HTTPS://Api.Example.com:443/")
+    if err != "" { fail("har_import with the origin named: ${err}") }
+    println(sum)
+    want(sum, "5 interactions from https://api.example.com", "summary: what was kept")
+    want(sum, "1 from another origin", "summary: the cdn entry")
+    want(sum, "1 without a response", "summary: the aborted entry")
+    want(sum, "1 not http(s)", "summary: the data: URL")
+    want(sum, "1 websocket", "summary: the websocket")
+    want(sum, "1 response saved without its body (GET /api/big)", "summary: the body-less response")
+
+    tape, rerr = fs.read(TAPE_PATH)
+    if rerr != "" { fail("could not read the tape: ${rerr}") }
+    want(tape, "## Interaction 0: GET /api/items?page=1", "the first api entry")
+    want(tape, "## Interaction 1: POST /api/login", "the form POST, host case and :443 folded")
+    want(tape, "user=a+b&pw=x%26y%3Dz", "the form body rebuilt from postData.params")
+    want(tape, "## Interaction 2: GET /api/old", "the redirect")
+    want(tape, "location: /api/items?page=1", "a same-origin Location made relative")
+    want(tape, "## Interaction 3: GET /api/away", "the off-origin redirect")
+    want(tape, "location: https://elsewhere.example.org/x", "another origin's Location kept absolute")
+    want(tape, "## Interaction 4: GET /api/big", "the body-less response still an interaction")
+    reject(tape, "## Interaction 5", "nothing more")
+    reject(tape, "app.js", "the cdn entry left out")
+    reject(tape, "/api/slow", "the aborted entry left out")
+    reject(tape, "/socket", "the websocket left out")
+    reject(tape, "data:", "the data: URL left out")
+    println("PASS: the api origin's five interactions, form body and Locations as wanted")
+
+    // The tape replays: the redirect answers with the relative Location.
+    raw, _oerr = vcr.open_playback(TAPE_PATH, PORT)
+    if raw == null { fail("the imported tape did not load") }
+    vcr.set_match_multiple_h(raw, 1)
+    if vcr.start_background_h(raw, 10000) != 0 { fail("start: ${vcr.last_error_h(raw)}") }
+    st, loc = get_("/api/old")
+    if st != 302 || loc != "/api/items?page=1" {
+        fail("replayed /api/old: ${st} Location '${loc}', wanted 302 /api/items?page=1 (${vcr.last_error_h(raw)})")
+    }
+    vcr.destroy_h(raw)
+    println("PASS: the redirect replays with its relative Location")
+
+    // A real browser's export (core_tests/tapes/firefox.har, Firefox 160,
+    // made by core_tests/har_firefox_server.py): two origins, a data:
+    // image, an aborted fetch (status 0), a form saved as both params and
+    // text, a same-origin redirect.
+    sum3, err3 = vcr.har_import(FIREFOX_PATH, TAPE_PATH, "")
+    want(err3, "http://127.0.0.1:18741 (9 entries)", "Firefox: the app origin listed")
+    want(err3, "http://localhost:18742 (1 entry)", "Firefox: the CDN origin listed")
+    sum3, err3 = vcr.har_import(FIREFOX_PATH, TAPE_PATH, "http://127.0.0.1:18741")
+    if err3 != "" { fail("Firefox's HAR: ${err3}") }
+    want(sum3, "8 interactions from http://127.0.0.1:18741\nskipped: 1 from another origin, 1 without a response, 1 not http(s)", "Firefox: the summary")
+    reject(sum3, "warning", "Firefox: every body saved")
+    ff, fferr = fs.read(TAPE_PATH)
+    if fferr != "" { fail("could not read the Firefox tape: ${fferr}") }
+    want(ff, "## Interaction 3: POST /api/login", "Firefox: the form POST")
+    want(ff, "user=a+b&pw=x%26y%3Dz", "Firefox: the form's text, as our params encoding writes it")
+    want(ff, "Location: /api/items?page=1", "Firefox: the redirect made relative")
+    want(ff, "(200: image/gif base64 below)", "Firefox: the image's bytes, base64")
+    reject(ff, "GET /api/slow", "Firefox: the aborted fetch left out")
+    reject(ff, "GET /lib.js", "Firefox: the CDN's script left out")
+    if vcr.canonical_check_tape(TAPE_PATH) != "" { fail("Firefox: the tape is not canonical: ${vcr.canonical_check_tape(TAPE_PATH)}") }
+    println("PASS: Firefox's own HAR: one origin, skips counted, a canonical tape")
+
+    // One origin in the capture: none need be named.
+    sum2, err2 = vcr.har_import(ONE_PATH, TAPE_PATH, "")
+    if err2 != "" { fail("a one-origin capture with no origin named: ${err2}") }
+    want(sum2, "2 interactions from https://example.com", "one origin: its summary")
+    reject(sum2, "skipped", "one origin: nothing skipped")
+    println("PASS: a one-origin capture needs no origin named")
+
+    println("\n=== HAR import of a browser capture passed ===")
+    exit(0)
+}

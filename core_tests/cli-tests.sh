@@ -185,6 +185,35 @@ else
   bad "import: HAR -> tape failed"
 fi
 
+# ---- import: a capture of two origins needs --origin ----
+cat >"$TMP/origins.har" <<'HAR'
+{"log":{"version":"1.2","entries":[
+{"request":{"method":"GET","url":"https://api.example.com/a","headers":[]},"response":{"status":200,"headers":[],"content":{"mimeType":"text/plain","text":"from-api"}}},
+{"request":{"method":"GET","url":"https://cdn.example.net/b.js","headers":[]},"response":{"status":200,"headers":[],"content":{"mimeType":"text/javascript","text":"x"}}},
+{"request":{"method":"GET","url":"https://api.example.com/gone","headers":[]},"response":{"status":0,"headers":[],"content":{}}}]}}
+HAR
+out="$("$BIN" import "$TMP/origins.har" "$TMP/origins.md" 2>&1)"; rc=$?
+if [ $rc -eq 1 ] && grep -q "https://cdn.example.net (1 entry)" <<<"$out" \
+   && grep -q "one with --origin" <<<"$out" && [ ! -e "$TMP/origins.md" ]; then
+  ok "import: two origins, none named: exit 1, origins listed, no tape"
+else
+  bad "import: two origins, none named: rc=$rc out='$out'"
+fi
+out="$("$BIN" import --origin https://API.example.com "$TMP/origins.har" "$TMP/origins.md" 2>&1)"; rc=$?
+if [ $rc -eq 0 ] && grep -q "1 interaction from https://api.example.com" <<<"$out" \
+   && grep -q "skipped: 1 from another origin, 1 without a response" <<<"$out"; then
+  ok "import --origin: one origin's entries, the rest said skipped"
+  if serve_bg "$TMP/origins.md" "$PORT"; then
+    b="$(curl -s "http://127.0.0.1:$PORT/a")"
+    if [ "$b" = "from-api" ]; then ok "serve: the --origin tape replays"; else bad "serve: the --origin tape gave '$b'"; fi
+  else
+    bad "serve: the --origin tape server did not come up"
+  fi
+  serve_stop
+else
+  bad "import --origin: rc=$rc out='$out'"
+fi
+
 # ---- convert bru (a Bruno collection's examples -> tapes, no network) ----
 # A one-request collection of our own, in a folder whose name has a space:
 # the tape lands at a slugged, space-free path, CONVERSION.md lists it, and

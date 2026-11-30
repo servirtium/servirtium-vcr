@@ -44,7 +44,7 @@ reject(tape: string, needle: string, label: string) {
 main() {
     println("=== HAR import -> Servirtium tape ===\n")
 
-    ierr = vcr.har_import(HAR_PATH, TAPE_PATH)
+    _sum, ierr = vcr.har_import(HAR_PATH, TAPE_PATH, "")
     if ierr != "" { fail("har_import returned error: ${ierr}") }
 
     tape, rerr = fs.read(TAPE_PATH)

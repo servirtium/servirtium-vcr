@@ -559,7 +559,8 @@ cut it sees three.
 
 ## HAR import (`har_import`)
 
-`aether_vcr_embed_har_import(har_path, tape_path)` (Aether: `vcr.har_import`)
+`aether_vcr_embed_har_import(har_path, tape_path, origin)` (Aether:
+`vcr.har_import`, which returns `(summary, err)`; the ABI returns the error)
 converts a **HAR 1.2** capture — Chrome DevTools / Fiddler / Charles / mitmproxy /
 Postman export — into a Servirtium markdown tape. It's a pure file→file transform
 (no server handle). The workflow it unlocks: capture real traffic you can't easily
@@ -592,13 +593,30 @@ Vcr.HttpRecorder's HAR model (portions © Giannis Georgopoulos, MIT — see
   match a test client — so imported tapes match on **method + path (+ request
   body)**, like the `single_get` golden.
 - **Request body is kept** (distinguishes POSTs to one path; pair with
-  `pretty_json` on playback for JSON APIs).
+  `pretty_json` on playback for JSON APIs). A urlencoded form saved only as
+  `postData.params` is rebuilt, form-encoded; a multipart form without its
+  text cannot be (its boundary is not in the HAR), and the summary warns.
+- **One origin per tape.** A tape holds paths, not hosts, so a browser capture
+  (the page's API, its CDN, its analytics) cannot become one tape: `origin`
+  (`--origin` on the CLI) names the origin to keep, loosely written is fine
+  (case, a default port, a trailing path); "" takes the capture's only one,
+  and a capture of several with none named is refused, the error listing each
+  origin with its entry count. A same-origin redirect's `Location` is made
+  relative so a client following it comes back to the stub.
+- **Entries that cannot be replayed are skipped**, and the summary counts
+  them: websockets (`_resourceType`, `ws:`/`wss:`, status 101), URLs that are
+  not http(s) (`data:`, `blob:`, an extension's), and requests that never had
+  a response (status 0: aborted, blocked, failed). A response saved without
+  its body (`content.size` > 0, no `text`: a HAR exported without content) is
+  imported but warned of.
 - **Response** status/headers/body kept; hop-by-hop + `Content-Encoding` dropped
   (the body is stored decoded). Header-name casing is preserved as-is (HTTP/2 HARs
   lower-case them; HTTP is case-insensitive and the `(200: type)` line comes from
   `content.mimeType`). base64 HAR content → libservirtium_vcr's `"<mime> base64 below"`
   convention.
-- Guarded by `core_tests/test_vcr_har_import.ae` (import → assert tape → replay).
+- Guarded by `core_tests/test_vcr_har_import.ae` (import → assert tape → replay)
+  and `core_tests/test_vcr_har_import_browser.ae` (a browser-shaped capture,
+  `core_tests/tapes/browser.har`: origins, skips, form params, redirects).
 - **Latent bug this surfaced + fixed:** `http_request_query` returns the query
   *without* its leading `?`, but `build_recorded_path` / `build_upstream_url`
   concatenated `path + query` directly → malformed `/okx=1` (record-mode upstream

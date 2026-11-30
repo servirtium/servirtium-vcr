@@ -713,10 +713,12 @@ end
 
 # ---- converters (no server handle) ---------------------------------------
 
-"""HAR 1.2 capture -> Servirtium markdown tape. Throws VcrError on failure."""
-har_import(har_path::AbstractString, tape_path::AbstractString) =
+"""HAR 1.2 capture -> Servirtium markdown tape, keeping one origin's entries
+("scheme://host[:port]"; "" for the capture's only one). Throws VcrError on
+failure, a capture of several origins with none named among them."""
+har_import(har_path::AbstractString, tape_path::AbstractString, origin::AbstractString = "") =
     check(ccall((:aether_vcr_embed_har_import, LIB), Ptr{Cchar},
-                (Cstring, Cstring), har_path, tape_path), "har_import")
+                (Cstring, Cstring, Cstring), har_path, tape_path, origin), "har_import")
 
 """Servirtium markdown tape -> HAR 1.2 JSON. Throws VcrError on failure."""
 har_export(tape_path::AbstractString, har_path::AbstractString) =

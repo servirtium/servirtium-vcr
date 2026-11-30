@@ -102,7 +102,7 @@ extern void  aether_vcr_embed_clear_static_content(sv_handle h);
 extern void  aether_vcr_embed_clear_untaped(sv_handle h);
 extern void  aether_vcr_embed_clear_format_options(sv_handle h);
 
-extern char *aether_vcr_embed_har_import(const char *har_path, const char *tape_path);
+extern char *aether_vcr_embed_har_import(const char *har_path, const char *tape_path, const char *origin);
 extern char *aether_vcr_embed_har_export(const char *tape_path, const char *har_path);
 
 extern void  aether_vcr_embed_free_string(char *s);
@@ -701,8 +701,8 @@ void sv_discard(sv_vcr *vcr, const char *tape_path) {
 
 /* ---- converters -------------------------------------------------------- */
 
-sv_str sv_har_import(const char *har_path, const char *tape_path) {
-    return adopt(aether_vcr_embed_har_import(har_path, tape_path));
+sv_str sv_har_import(const char *har_path, const char *tape_path, const char *origin) {
+    return adopt(aether_vcr_embed_har_import(har_path, tape_path, origin ? origin : ""));
 }
 
 sv_str sv_har_export(const char *tape_path, const char *har_path) {

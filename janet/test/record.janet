@@ -269,7 +269,12 @@
       (h/contains (h/read-file tape) "## Interaction 0" "imported tape")
       (servirtium/har-export tape har)
       (h/contains (h/read-file har) "\"log\"" "exported HAR")
-      (h/truthy ((h/raises (fn [] (servirtium/har-import "/nonexistent.har" tape))) :message) "missing HAR is an error"))))
+      (h/truthy ((h/raises (fn [] (servirtium/har-import "/nonexistent.har" tape))) :message) "missing HAR is an error")
+      (def browser (string h/repo-root "/core_tests/tapes/browser.har"))
+      (h/contains ((h/raises (fn [] (servirtium/har-import browser tape))) :message)
+                  "https://cdn.example.net (1 entry)" "two origins, none named: an error listing them")
+      (servirtium/har-import browser tape "https://api.example.com")
+      (h/contains (h/read-file tape) "## Interaction 4: GET /api/big" "the named origin's entries imported"))))
 
 (h/testcase "sort-json-keys with pretty-json writes sorted, pretty JSON"
   (fn []

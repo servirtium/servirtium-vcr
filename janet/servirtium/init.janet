@@ -181,7 +181,7 @@
    "clear_static_content" [:void :ptr]
    "clear_untaped" [:void :ptr]
    "clear_format_options" [:void :ptr]
-   "har_import" [:ptr :string :string]
+   "har_import" [:ptr :string :string :string]
    "har_export" [:ptr :string :string]
    "secret_begin" [:ptr :ptr :int32]
    "secret_next" [:int32 :ptr]
@@ -1046,9 +1046,13 @@
 # ---- converters (no server handle) --------------------------------------------
 
 (defn har-import
-  "Convert a HAR 1.2 capture into a Servirtium markdown tape. Raises on failure."
-  [har-path tape-path]
-  (check "har_import" (c "har_import" (str "har_import" har-path) (str "har_import" tape-path))))
+  ``Convert a HAR 1.2 capture into a Servirtium markdown tape, keeping one
+  origin's entries ("scheme://host[:port]"; omitted or "" for the capture's
+  only one). Raises on failure, a capture of several origins with none named
+  among them.``
+  [har-path tape-path &opt origin]
+  (check "har_import" (c "har_import" (str "har_import" har-path) (str "har_import" tape-path)
+                         (str "har_import" (or origin "")))))
 
 (defn har-export
   "Convert a Servirtium markdown tape into HAR 1.2 JSON. Raises on failure."
