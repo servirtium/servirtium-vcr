@@ -5,7 +5,8 @@
 // markdown, and the converters here write slugged names for that reason.
 //
 // Outside a git checkout (a lab lane's `git archive` copy) it checks every
-// file on disk under the root instead, but target/ and node_modules/.
+// file on disk under the root instead, but any target/ (the root's, and a
+// harness's own, such as sdk_harnesses/*/target/) and node_modules/.
 //
 // Run by core_tests/.names.ae (a dep of core_tests/.tests.ae), from the root
 // given in SVCR_TEST_ROOT, or the current directory. Lists every offender.
@@ -24,7 +25,8 @@ main() {
     if err != "" || string.length(out) == 0 {
         // Not a git checkout: a lab lane gets the committed tree by
         // `git archive`, with no .git. Check every file under the root
-        // instead, leaving out what builds make (target/, node_modules/).
+        // instead, leaving out what builds make (any target/, node_modules/;
+        // nothing tracked lives under a directory named target).
         what = "file path(s) (no git checkout: the tree on disk)"
         out = ""
         found = fs.find_ext(root, "")
@@ -36,7 +38,8 @@ main() {
             if nl0 >= 0 { e0 = nl0 }
             p = string.substring(found, c0, e0)
             if string.starts_with(p, "${root}/") == 1 { p = string.substring(p, string.length(root) + 1, string.length(p)) }
-            if string.starts_with(p, "target/") == 0 && string.contains(p, "node_modules/") == 0 && string.length(p) > 0 {
+            if string.starts_with(p, "target/") == 0 && string.contains(p, "/target/") == 0 &&
+                string.contains(p, "node_modules/") == 0 && string.length(p) > 0 {
                 out = "${out}${p}\n"
             }
             if nl0 < 0 { break }
