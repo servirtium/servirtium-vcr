@@ -61,7 +61,7 @@ import Foundation
 import PackageDescription
 
 let binaryTag = "v2.0.0-alpha.22"
-let binaryChecksum = ""
+let binaryChecksum = "d5e4b3b1ec6eff12908a98a16fbd9df2538186bb5e7359270a0987643946b249"
 
 let envDir = ProcessInfo.processInfo.environment["SERVIRTIUM_VCR_LIB_DIR"] ?? ""
 let useBinary = envDir.isEmpty && !binaryChecksum.isEmpty
