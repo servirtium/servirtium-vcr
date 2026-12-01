@@ -8,7 +8,7 @@ import std.fs
 import std.os
 import std.string
 
-aeb(cap) {
+aeb(cap, fs, os) {
     bldr.build() {
         root = _get("root")
         tag = os.getenv("SVCR_RELEASE_TAG")

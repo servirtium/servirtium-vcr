@@ -17,7 +17,7 @@
 // toolchain, not a property of this repo.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         prereq("swift")
         dep("swift/.package.ae")

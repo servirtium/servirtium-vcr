@@ -10,7 +10,7 @@
 // SERVIRTIUM_VCR_LIB is needed; ExUnit runs serially (max_cases: 1).
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("core/.build.ae")
         root = _get("root")

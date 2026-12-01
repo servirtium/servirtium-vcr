@@ -76,7 +76,7 @@ _tag(srcdir: string) -> string {
 }
 _repo() -> string { return "servirtium/servirtium-vcr" }
 
-aeb(cap) {
+aeb(cap, os, fs, client) {
     bldr.build() {
         ctx = builder_context()
         srcdir = bldr.source_dir(ctx)

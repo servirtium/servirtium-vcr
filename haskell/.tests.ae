@@ -8,7 +8,7 @@ import haskell
 import bldr (env)
 import std.io
 import std.path
-aeb(cap) {
+aeb(cap, io) {
     bldr.build() {
         dep("core/.build.ae")
         dep("core_tests/.fixtures.ae")

@@ -16,7 +16,7 @@ import aether
 import aether (source, output, lib)
 import std.os
 import std.string
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         aether.program() {
             source("large_body_probe.ae")

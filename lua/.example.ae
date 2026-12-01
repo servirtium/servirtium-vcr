@@ -8,7 +8,7 @@
 import bldr
 import std.os
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("lua/.package.ae")
         _pkg = dep_artifact("lua/.package.ae", "package_dir")

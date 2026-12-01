@@ -18,7 +18,7 @@
 // "nif_ebin".
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("erlang/.package.ae")
         nif_libs = dep_artifact("erlang/.package.ae", "erl_libs")

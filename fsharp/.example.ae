@@ -17,7 +17,7 @@
 // feed appear to work.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("fsharp/.package.ae")
         feed = dep_artifact("fsharp/.package.ae", "nupkg_dir")

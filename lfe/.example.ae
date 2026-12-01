@@ -12,7 +12,7 @@
 // is exactly what a Hex-installed copy does.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         prereq("lfe")
         dep("lfe/.package.ae")

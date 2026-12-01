@@ -420,7 +420,7 @@ env(name: string) -> string {
     return v
 }
 
-aeb(cap) {
+aeb(cap, fs, os) {
     bldr.build() {
         root = _get("root")
         set_tag = env("SVCR_RELEASE_SET")

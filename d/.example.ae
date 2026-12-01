@@ -13,7 +13,7 @@
 // keep the developer's real ~/.dub cache out of it.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         prereq("dmd")
         dep("d/.package.ae")

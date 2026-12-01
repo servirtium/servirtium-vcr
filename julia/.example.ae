@@ -12,7 +12,7 @@
 // install works from nothing.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("julia/.package.ae")
         _pkg = dep_artifact("julia/.package.ae", "package_dir")

@@ -19,7 +19,7 @@
 // Deps erlang/.package.ae; publishes "erl_libs" and "lfe_ebin".
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         prereq("lfe")
         dep("erlang/.package.ae")

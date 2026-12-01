@@ -12,7 +12,7 @@
 // beside itself through its $ORIGIN rpath.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         prereq("gcc")
         dep("cpp/.package.ae")

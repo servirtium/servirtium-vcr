@@ -11,7 +11,7 @@ import std.os
 import std.io
 import std.string
 
-aeb(cap) {
+aeb(cap, os, io) {
     bldr.build() {
         dep("pharo/.package.ae")
         _pkg = dep_artifact("pharo/.package.ae", "package_dir")

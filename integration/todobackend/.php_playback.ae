@@ -17,7 +17,7 @@ _chromedriver() {
     return string.trim(out)
 }
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("core/.build.ae")
         root = _get("root")

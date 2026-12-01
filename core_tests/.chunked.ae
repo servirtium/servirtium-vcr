@@ -13,7 +13,7 @@ import aether
 import aether (source, output, lib)
 import std.os
 import std.string
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         aether.program() {
             source("chunked_record_probe.ae")

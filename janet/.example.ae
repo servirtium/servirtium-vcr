@@ -12,7 +12,7 @@
 // (explicit), a third also records and replays its own tape.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("janet/.package.ae")
         _pkg = dep_artifact("janet/.package.ae", "package_dir")

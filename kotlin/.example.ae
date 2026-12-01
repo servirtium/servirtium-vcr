@@ -7,7 +7,7 @@
 import bldr
 import std.os
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("kotlin/.package.ae")
         _gav = dep_artifact("kotlin/.package.ae", "maven_gav")

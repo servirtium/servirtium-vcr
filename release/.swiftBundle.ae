@@ -4,7 +4,7 @@ import bldr
 import std.fs
 import std.os
 import std.string
-aeb(cap) {
+aeb(cap, fs, os) {
     bldr.build() {
         root = _get("root")
         td = _get("target_dir")

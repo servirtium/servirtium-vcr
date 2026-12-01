@@ -5,7 +5,7 @@
 import bldr
 import std.os
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("scala/.package.ae")
         _gav = dep_artifact("scala/.package.ae", "maven_gav")

@@ -10,7 +10,7 @@ import bldr
 import std.os
 import std.io
 
-aeb(cap) {
+aeb(cap, os, io) {
     bldr.build() {
         dep("haskell/.package.ae")
         _pkg = dep_artifact("haskell/.package.ae", "package_dir")

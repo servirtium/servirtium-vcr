@@ -4,7 +4,7 @@ import aether
 import aether (source, output, lib, caps)
 import std.fs
 
-aeb(cap) {
+aeb(cap, fs) {
     bldr.build() {
         dep("core/.cli.ae")
         aether.program() { source("service.ae"); output("widget-service"); lib(".."); caps("fs,net,os,extern") }

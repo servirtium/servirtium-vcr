@@ -35,7 +35,7 @@ import maven
 import std.os
 import std.string
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         release = os.getenv("RELEASE_BINDING_PACKAGES")
         // Switching between lean and multi-platform packages must not retain

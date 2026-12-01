@@ -13,7 +13,7 @@
 // Deps dotnet/Servirtium.Vcr/.dist.ae; publishes "nupkg_dir".
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("dotnet/Servirtium.Vcr/.dist.ae")
         root = _get("root")

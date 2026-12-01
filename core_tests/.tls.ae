@@ -13,7 +13,7 @@ import aether (source, lib, caps)
 import bldr (env)
 import std.os
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         root = _get("root")
         td = _get("target_dir")

@@ -20,7 +20,7 @@
 // directory holding BOTH nupkgs on "nupkg_dir" — a ready-made local NuGet feed.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("dotnet/Servirtium.Vcr/.dist.ae")
         root = _get("root")

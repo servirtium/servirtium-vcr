@@ -5,7 +5,7 @@
 import bldr
 import std.os
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("sdk_harnesses/azure-sdk-for-net/.build.ae")
         h = "${_get("root")}/sdk_harnesses/azure-sdk-for-net"

@@ -29,7 +29,7 @@ import aether (source, output, extra_source, caps, size, stem, target)
 import std.os
 import std.string
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         // TWO paths, selected by SVCR_TARGET:
         //

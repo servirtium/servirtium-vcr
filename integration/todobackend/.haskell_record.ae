@@ -21,7 +21,7 @@ _engine() {
     return string.trim(out)
 }
 
-aeb(cap) {
+aeb(cap, os, io) {
     bldr.build() {
         dep("core/.build.ae")
         root = _get("root")

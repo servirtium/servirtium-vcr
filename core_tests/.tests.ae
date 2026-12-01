@@ -3,7 +3,7 @@
 // not the .so the bindings use. run-tests.sh builds + runs each as a binary.
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("core_tests/.diagnostics.ae")
         dep("core_tests/.tls.ae")

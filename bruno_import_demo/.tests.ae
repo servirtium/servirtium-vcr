@@ -3,7 +3,7 @@ import bldr
 import std.fs
 import std.os
 
-aeb(cap) {
+aeb(cap, fs, os) {
     bldr.build() {
         dep("bruno_import_demo/.build.ae")
         root = _get("root"); td = _get("target_dir")

@@ -22,7 +22,7 @@
 // Deps c/.package.ae; publishes "package_dir" and "tarball".
 import bldr
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("c/.package.ae")
         cprefix = dep_artifact("c/.package.ae", "package_dir")

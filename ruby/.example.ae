@@ -11,7 +11,7 @@
 import bldr
 import std.os
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("ruby/.package.ae")
         gem = dep_artifact("ruby/.package.ae", "gem")

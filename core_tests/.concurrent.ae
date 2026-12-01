@@ -13,7 +13,7 @@ import bldr
 import aether
 import aether (source, output, lib)
 import std.os
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         aether.program() {
             source("concurrent_probe.ae")

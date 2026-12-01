@@ -6,7 +6,7 @@ import pharo
 import bldr (env)
 import std.os
 import std.string
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")
         dep("core/.build.ae")
