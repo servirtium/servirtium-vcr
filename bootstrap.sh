@@ -214,8 +214,13 @@ set -euo pipefail
 # one failure test_vcr_bru_upstream ("InternalError: interrupted" in the QuickJS ohm-js specs, a
 # wall-clock interrupt), which fails identically on 0.949.0 there and passes on ghostbsd with 0.951.0.
 # The other language leaves were not re-run. No release cut: only the pins moved.
-AE_PIN="0.951.0"
-AE_FETCH="v0.951.0"
+# 2026-12-01: ae 0.951.0 -> 0.958.0, a tracking-only bump, no new primitive needed and no
+# source change. 0.958.0 makes a typed declaration of a module-level slice var's name in a
+# function store into the global. Verified on the released 0.958.0 (aeb as installed): ghostbsd
+# core_tests 61/62 in the run, the one failure test_vcr_license_notice a build that stopped
+# with no compiler error; rebuilt and run alone it passes. Cut as v2.0.0-alpha.22.
+AE_PIN="0.958.0"
+AE_FETCH="v0.958.0"
                        # Previous move, kept for the record: BUMPED 0.801/v0.326 -> 0.824/v0.327 (REQUIRED, not tracking).
                        # The family-wide move to 0.824.0, and a required pair
                        # again: aeb v0.326's bldr does not compile on ae 0.818+
