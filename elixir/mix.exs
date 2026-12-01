@@ -1,7 +1,7 @@
 defmodule Servirtium.MixProject do
   use Mix.Project
 
-  @version "2.0.0-alpha.21"
+  @version "2.0.0-alpha.22"
 
   def project do
     [
