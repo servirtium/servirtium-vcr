@@ -439,7 +439,7 @@ The floor advertised support for ~250 releases nothing ever tested, and a
 mixed `ae`/`aetherc` pair is a genuinely nasty failure — so "supported" now
 means "tested". The trade: a user with a good-but-different ae gets a fetch
 they didn't strictly need.) The **aeb** pin is one number on the same policy:
-`AEB_REF` == floor == `v0.348` (v0.344 and older cannot run on 0.931.0; v0.344 had the Janet SDK the Janet binding's tests
+`AEB_REF` == floor == `v0.350` (v0.349 and older cannot read sealed build files, `aeb(cap, os)`; v0.344 and older cannot run on 0.931.0; v0.344 had the Janet SDK the Janet binding's tests
 use, and is the first aeb built with Aether 0.898.0, which FreeBSD needs),
 used here with Aether 0.958.0. `bootstrap.sh` explicitly passes the selected
 `ae` to aeb so its private orchestrator toolchain cannot select an older compiler. The
@@ -458,14 +458,14 @@ clone), pipe `get.sh` into `sh` with the pins after the pipe. It installs a
 pinned `ae` (>= `AE_PIN`) THEN a pinned `aeb`, binary-first, into `~/.local`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/aether-lang-dev/aeb/v0.348/get.sh \
-  | AE_PIN=0.958.0 AEB_REF=v0.348 sh
+curl -fsSL https://raw.githubusercontent.com/aether-lang-dev/aeb/v0.350/get.sh \
+  | AE_PIN=0.958.0 AEB_REF=v0.350 sh
 ```
 
 (Prefer this to `sh -c "$(curl …)"` — the piped form is what `get.sh`'s
 executed-mode guard is built for. If you want a fetch error and install progress
 on your own terminal rather than through the pipe, download first and run the
-file: `curl … -o get.sh && AE_PIN=0.958.0 AEB_REF=v0.348 bash get.sh` — same
+file: `curl … -o get.sh && AE_PIN=0.958.0 AEB_REF=v0.350 bash get.sh` — same
 result.)
 
 ### Optionally: `aeo` (only for the containerized integration tests)
@@ -479,7 +479,7 @@ the same way, and ensures `ae` + `aeb` first (aeo shells them at runtime):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/aether-lang-dev/aeo/main/get.sh \
-  | AE_PIN=0.958.0 AEB_REF=v0.348 AEO_REF=v0.2.3 sh
+  | AE_PIN=0.958.0 AEB_REF=v0.350 AEO_REF=v0.2.3 sh
 ```
 
 (Verified binary-first on a clean `debian:13-slim` — no compiler, no `make` —
