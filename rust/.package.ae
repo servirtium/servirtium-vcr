@@ -8,7 +8,6 @@
 // Deps core/.build.ae; publishes the rust crate dir on "crate_dir".
 import bldr
 import copy
-import copy (from, to)
 
 aeb(cap) {
     bldr.build() {

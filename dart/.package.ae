@@ -8,7 +8,6 @@
 // "package_dir" edge for dart/.example.ae.
 import bldr
 import copy
-import copy (from, to)
 
 aeb(cap) {
     bldr.build() {

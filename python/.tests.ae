@@ -3,7 +3,6 @@
 // project's pytest as-is (system python3, serial).
 import bldr
 import python
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

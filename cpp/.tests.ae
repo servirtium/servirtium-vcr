@@ -22,7 +22,6 @@
 // still the more convenient.
 import bldr
 import c
-import c (run)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

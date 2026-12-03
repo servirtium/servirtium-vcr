@@ -10,8 +10,6 @@
 // std/httpclient (one VCR server per port).
 import bldr
 import nim
-import bldr (env)
-import nim (test_file, nim_flag)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

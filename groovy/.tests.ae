@@ -11,8 +11,6 @@
 import bldr
 import groovy
 import java
-import groovy (source_layout, target_bytecode)
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

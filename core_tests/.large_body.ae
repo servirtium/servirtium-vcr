@@ -13,7 +13,6 @@
 //   aeb core_tests/.large_body.ae
 import bldr
 import aether
-import aether (source, output, lib)
 import std.os
 import std.string
 aeb(cap, os) {

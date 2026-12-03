@@ -5,8 +5,6 @@
 // project dir, next to its generated csproj (dotnet.test scans source_dir).
 import bldr
 import dotnet
-import bldr (env)
-import dotnet (roll_forward)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

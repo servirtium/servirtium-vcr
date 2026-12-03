@@ -2,8 +2,6 @@
 // SERVIRTIUM_VCR_LIB; jest --runInBand for the one-server-per-process rule.
 import bldr
 import javascript
-import bldr (env)
-import javascript (npm_install, jest)
 aeb(cap) {
     bldr.build() {
         dep("core/.build.ae")

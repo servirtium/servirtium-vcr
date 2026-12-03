@@ -11,7 +11,6 @@
 // (Lua 5.4 has no stdlib sockets) and record to temp tapes.
 import bldr
 import lua
-import bldr (env, step)
 import std.path
 aeb(cap) {
     bldr.build() {

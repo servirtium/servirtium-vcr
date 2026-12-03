@@ -9,8 +9,6 @@
 // (openssl is a near-universal dev prereq; the leaf fails loudly without it.)
 import bldr
 import aether
-import aether (source, lib, caps)
-import bldr (env)
 import std.os
 
 aeb(cap, os) {

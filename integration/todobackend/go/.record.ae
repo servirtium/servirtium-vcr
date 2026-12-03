@@ -15,7 +15,6 @@
 // go.mod lives in this dir, so go_test runs from source_dir (no pkg()).
 import bldr
 import go
-import go (env_var, run_filter, timeout)
 
 aeb(cap) {
     bldr.build() {

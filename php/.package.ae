@@ -8,7 +8,6 @@
 // package dir on the "package_dir" edge for php/.example.ae.
 import bldr
 import copy
-import copy (from, to)
 
 aeb(cap) {
     bldr.build() {

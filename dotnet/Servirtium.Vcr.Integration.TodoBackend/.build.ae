@@ -5,7 +5,6 @@
 // auto-fetches a matching chromedriver.
 import bldr
 import dotnet
-import dotnet (target_framework, nullable, test_project, nuget)
 aeb(cap) {
     bldr.build() {
         dep("dotnet/Servirtium.Vcr/.build.ae")

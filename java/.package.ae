@@ -30,7 +30,6 @@
 // directory with the known release-asset names.
 import bldr
 import copy
-import copy (from, to)
 import maven
 import std.os
 import std.string

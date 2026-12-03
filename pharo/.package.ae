@@ -7,7 +7,6 @@
 // publishes the pharo package dir.
 import bldr
 import copy
-import copy (from, to)
 
 aeb(cap) {
     bldr.build() {

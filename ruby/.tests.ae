@@ -1,7 +1,6 @@
 // Ruby binding tests. Fiddle loads libservirtium_vcr via SERVIRTIUM_VCR_LIB.
 import bldr
 import ruby
-import ruby (rspec, env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

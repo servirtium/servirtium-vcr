@@ -2,7 +2,6 @@
 // (tests serialized by the crate's internal global Mutex).
 import bldr
 import rust
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

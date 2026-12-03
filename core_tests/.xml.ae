@@ -1,7 +1,6 @@
 // Every binding's shared fixture dependency runs the same XML contract suite.
 import bldr
 import aether
-import aether (source, lib, caps)
 aeb(cap) {
     bldr.build() {
         aether.program_test() {

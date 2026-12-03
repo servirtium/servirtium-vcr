@@ -13,7 +13,6 @@
 // carrying only a newer runtime (see the sibling dotnet test leaf).
 import bldr
 import dotnet
-import bldr (env, workdir)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

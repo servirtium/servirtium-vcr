@@ -2,7 +2,6 @@
 // sha256 (no jar bytes). bldr.dep from any JVM test node running java.junit5.
 import bldr
 import java
-import java (central, repo, pinned)
 
 aeb(cap) {
     bldr.build() {

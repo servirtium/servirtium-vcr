@@ -6,7 +6,6 @@
 // Skipped by preflight when a C compiler is absent (prereq gcc).
 import bldr
 import c
-import c (run)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

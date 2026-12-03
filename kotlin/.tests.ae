@@ -4,8 +4,6 @@
 import bldr
 import kotlin
 import java
-import kotlin (source_layout)
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

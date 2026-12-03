@@ -6,8 +6,6 @@
 // Elixir and Gleam leaves consume the very same _build app.
 import bldr
 import erlang
-import bldr (env)
-import erlang (escript)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

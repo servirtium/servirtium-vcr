@@ -3,7 +3,6 @@
 // scala3 compiler + library via maven coords.
 import bldr
 import scala
-import scala (scala_version)
 aeb(cap) {
     bldr.build() {
         dep("java/.build.ae")

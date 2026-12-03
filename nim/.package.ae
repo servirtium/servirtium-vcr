@@ -5,7 +5,6 @@
 // the nim package dir on "package_dir".
 import bldr
 import copy
-import copy (from, to)
 
 aeb(cap) {
     bldr.build() {

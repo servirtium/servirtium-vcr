@@ -19,7 +19,6 @@
 // Run:  aeb integration/climate_interop/.tests.ae
 import bldr
 import aether
-import aether (source, output, lib)
 import std.os
 
 aeb(cap, os) {

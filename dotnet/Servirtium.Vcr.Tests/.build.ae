@@ -4,7 +4,6 @@
 // output dir via content_files (tests load them from AppContext.BaseDirectory).
 import bldr
 import dotnet
-import dotnet (target_framework, nullable, test_project, nuget, content_files)
 aeb(cap) {
     bldr.build() {
         dep("dotnet/Servirtium.Vcr/.build.ae")

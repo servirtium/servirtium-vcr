@@ -11,7 +11,6 @@
 // the other native_runtime() calls at CI pack time.
 import bldr
 import dotnet
-import dotnet (target_framework, root_namespace, assembly_name, nullable, package_id, package_version, package_description, native_runtime)
 aeb(cap) {
     bldr.build() {
         dep("core/.build.ae")

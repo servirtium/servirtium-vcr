@@ -5,8 +5,6 @@
 // libservirtium_vcr.so via SERVIRTIUM_VCR_LIB.
 import bldr
 import java
-import java (source_layout, jvm_args, release)
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

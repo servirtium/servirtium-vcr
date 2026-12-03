@@ -25,7 +25,6 @@
 // (target/build/core/lib/) and core/native/ are the same bytes.
 import bldr
 import aether
-import aether (source, output, extra_source, caps, size, stem, target)
 import std.os
 import std.string
 

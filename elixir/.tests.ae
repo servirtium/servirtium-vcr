@@ -8,8 +8,6 @@
 // on core. ExUnit runs serially (max_cases: 1).
 import bldr
 import elixir
-import bldr (env)
-import elixir (deps_get_first)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

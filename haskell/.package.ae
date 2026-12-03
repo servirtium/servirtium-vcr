@@ -5,7 +5,6 @@
 // extra-lib-dirs. Deps core/.build.ae; publishes the haskell package dir.
 import bldr
 import copy
-import copy (from, to)
 
 aeb(cap) {
     bldr.build() {

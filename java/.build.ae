@@ -6,7 +6,6 @@
 // servirtium-vcr classes on their compile classpath.
 import bldr
 import java
-import java (source_layout, release)
 aeb(cap) {
     bldr.build() {
         java.javac() { source_layout("maven idiomatic") release("22") }

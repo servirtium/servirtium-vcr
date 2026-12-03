@@ -9,8 +9,6 @@
 // ffi by default.
 import bldr
 import php
-import bldr (env)
-import php (phpunit_phar_url, phpunit_phar_sha256, config, ini)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

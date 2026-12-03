@@ -14,7 +14,6 @@
 // absent (prereq dmd).
 import bldr
 import d
-import d (d_source, test_file, d_flag)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

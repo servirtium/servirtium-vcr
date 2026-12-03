@@ -5,7 +5,6 @@
 // dir is derived from the dep's published shared_lib artifact, not hardcoded.
 import bldr
 import haskell
-import bldr (env)
 import std.io
 import std.path
 aeb(cap, io) {

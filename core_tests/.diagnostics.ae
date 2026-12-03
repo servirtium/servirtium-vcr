@@ -1,8 +1,6 @@
 // C ABI black-box contract: load and call the built library through std.dl.
 import bldr
 import aether
-import aether (source, lib, caps)
-import bldr (env)
 
 aeb(cap) {
     bldr.build() {

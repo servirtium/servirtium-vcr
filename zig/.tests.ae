@@ -6,7 +6,6 @@
 // (one VCR server per process; tests run serially).
 import bldr
 import zig
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

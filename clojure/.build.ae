@@ -5,7 +5,6 @@
 // transitively, the same shape as kotlin/scala/groovy).
 import bldr
 import clojure
-import clojure (source_layout)
 aeb(cap) {
     bldr.build() {
         dep("java/.build.ae")

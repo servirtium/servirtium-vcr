@@ -7,7 +7,6 @@
 // publishes the go module dir on "module_dir".
 import bldr
 import copy
-import copy (from, to)
 
 aeb(cap) {
     bldr.build() {

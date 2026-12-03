@@ -2,7 +2,6 @@
 // binding's classes (bldr.dep java/.build.ae); kotlinc supplies kotlin-stdlib.
 import bldr
 import kotlin
-import kotlin (source_layout)
 aeb(cap) {
     bldr.build() {
         dep("java/.build.ae")

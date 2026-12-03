@@ -3,8 +3,6 @@
 // serially (-j 1; native VCR state is process-global, shared across isolates).
 import bldr
 import dart
-import bldr (env)
-import dart (pub_get_first, concurrency)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

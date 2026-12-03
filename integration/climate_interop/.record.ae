@@ -24,7 +24,6 @@
 // Run:  aeb integration/climate_interop/.record.ae
 import bldr
 import aether
-import aether (source, output, lib)
 import std.os
 
 aeb(cap, os) {

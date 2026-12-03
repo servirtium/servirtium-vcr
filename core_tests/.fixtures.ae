@@ -1,7 +1,6 @@
 // Compile language-neutral test tools once for every binding's test DAG.
 import bldr
 import aether
-import aether (source, output, lib, caps)
 import std.fs
 
 aeb(cap, fs) {

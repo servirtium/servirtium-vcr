@@ -12,7 +12,6 @@
 // absent; the SDK fails the node with an install hint if it is missing).
 import bldr
 import janet
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

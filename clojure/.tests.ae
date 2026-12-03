@@ -4,8 +4,6 @@
 // .so via SERVIRTIUM_VCR_LIB.
 import bldr
 import clojure
-import clojure (source_layout)
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

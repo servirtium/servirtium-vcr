@@ -8,7 +8,6 @@
 // Skipped by preflight when a C compiler is absent (prereq gcc).
 import bldr
 import c
-import c (sources, include, link_flag, output_file)
 aeb(cap) {
     bldr.build() {
         prereq("gcc")

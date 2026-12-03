@@ -13,8 +13,6 @@
 import bldr
 import scala
 import java
-import scala (scala_version, source_layout)
-import bldr (env)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

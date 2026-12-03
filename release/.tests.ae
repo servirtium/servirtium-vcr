@@ -1,8 +1,6 @@
 // Positive and negative release verification using temporary artifact fixtures.
 import bldr
 import aether
-import aether (source, lib, caps)
-import bldr (env)
 
 aeb(cap) {
     bldr.build() {

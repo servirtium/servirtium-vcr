@@ -10,7 +10,6 @@
 // Skipped by the gate when Julia is absent (loud-skip).
 import bldr
 import julia
-import julia (script)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

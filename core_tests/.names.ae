@@ -3,8 +3,6 @@
 // usual test gate runs it; standalone: aeb core_tests/.names.ae
 import bldr
 import aether
-import aether (source, lib, caps)
-import bldr (env)
 
 aeb(cap) {
     bldr.build() {

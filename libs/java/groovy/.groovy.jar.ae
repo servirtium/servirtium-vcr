@@ -14,7 +14,6 @@
 // verifies the sha256 fail-closed before use.
 import bldr
 import java
-import java (central, pinned)
 
 aeb(cap) {
     bldr.build() {

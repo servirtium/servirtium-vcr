@@ -19,7 +19,6 @@
 // <None Include=""> (MSB4035). Reading release/dist directly sidesteps that.
 import bldr
 import dotnet
-import dotnet (target_framework, root_namespace, assembly_name, nullable, package_id, package_version, package_description, native_runtime)
 import std.fs
 import std.string
 

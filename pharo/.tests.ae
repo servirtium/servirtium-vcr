@@ -3,7 +3,6 @@
 // SERVIRTIUM_VCR_LIB. Needs a Pharo VM (PHARO_DIR).
 import bldr
 import pharo
-import bldr (env)
 import std.os
 import std.string
 aeb(cap, os) {

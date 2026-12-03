@@ -12,7 +12,6 @@
 import bldr
 import std.os
 import copy
-import copy (from, to)
 
 aeb(cap, os) {
     bldr.build() {

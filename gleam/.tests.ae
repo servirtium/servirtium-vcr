@@ -8,7 +8,6 @@
 // erlang build's dep on core.
 import bldr
 import gleam
-import bldr (env, step)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

@@ -3,7 +3,6 @@
 // Groovy runtime jars.
 import bldr
 import groovy
-import groovy (source_layout, target_bytecode)
 aeb(cap) {
     bldr.build() {
         dep("java/.build.ae")

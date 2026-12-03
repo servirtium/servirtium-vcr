@@ -21,7 +21,6 @@
 // Run:  aeb integration/subversion_interop/.svn_checkout.ae
 import bldr
 import aether
-import aether (source, output, lib)
 import std.os
 import std.string
 

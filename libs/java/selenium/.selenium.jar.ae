@@ -6,7 +6,6 @@
 // repo("https://your-mirror/maven") lines for an internal proxy.
 import bldr
 import java
-import java (central, repo, pinned)
 
 aeb(cap) {
     bldr.build() {

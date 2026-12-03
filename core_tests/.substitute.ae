@@ -4,7 +4,6 @@
 //   aeb core_tests/.substitute.ae
 import bldr
 import aether
-import aether (source, lib, caps)
 aeb(cap) {
     bldr.build() {
         aether.program_test() {

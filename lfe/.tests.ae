@@ -14,7 +14,6 @@
 // Skipped loudly by the lfe SDK's toolchain gate when lfec/lfe are absent.
 import bldr
 import lfe
-import lfe (src, test_src, run_main, pa)
 aeb(cap) {
     bldr.build() {
         dep("core_tests/.fixtures.ae")

@@ -1,7 +1,6 @@
 // Build the demo service alongside the standalone Servirtium CLI.
 import bldr
 import aether
-import aether (source, output, lib, caps)
 import std.fs
 
 aeb(cap, fs) {

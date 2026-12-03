@@ -9,7 +9,6 @@
 // target/servirtium — the documented path (README, cli-tests.sh, AGENTS.md).
 import bldr
 import aether
-import aether (source, output, lib)
 import std.os
 
 aeb(cap, os) {
