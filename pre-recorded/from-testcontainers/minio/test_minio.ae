@@ -187,6 +187,7 @@ import std.string
 import std.encoding
 import std.http.client
 import std.cryptography
+import extra.cryptography.legacy.digest
 import std.time
 import testcontainers as tc
 import testcontainers.docker
@@ -383,7 +384,8 @@ fn signing_key(secret: string, day: string) -> string {
 
 // Content-MD5: the base64 of the body's raw MD5 (DeleteObjects needs it).
 fn md5_b64(body: string) -> string {
-    hx, _ = cryptography.md5_hex(string.bytes(body))
+    // S3's Content-MD5 / ETag: MD5 left std for aether-extra-cryptography.
+    hx, _ = digest.md5_hex(string.bytes(body))
     raw, _ = encoding.hex_decode(hx)
     return encoding.base64_encode_padded(string.bytes(raw))
 }

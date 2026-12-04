@@ -174,6 +174,7 @@ import std.cryptography
 import std.cryptography.hmac
 import std.cryptography.aes
 import std.cryptography.rsa
+import extra.cryptography.legacy.rsa_oaep_sha1
 import std.http.client
 import testcontainers as tc
 import testcontainers.docker
@@ -1198,7 +1199,9 @@ main() {
                 pub = rsa.key_from_bytes(string.bytes(b64url_decode(jstr(b, "key.n"))), string.bytes(b64url_decode(jstr(b, "key.e"))), string.bytes(""))
                 seed, serr = cryptography.random_buffer(20)
                 spec.assert_ok(serr, "random OAEP seed")
-                w = rsa.encrypt_oaep_hash(pub, "sha1", string.bytes(data_key), seed)
+                // RSA-OAEP with SHA-1 (Key Vault's RSA-OAEP): it left std for
+                // aether-extra-cryptography.
+                w = rsa_oaep_sha1.encrypt(pub, string.bytes(data_key), seed)
                 wrapped = b64url_encode_bytes(bytes.view(w)[0..rsa.modulus_bytes(pub)])
             }
             enc = aes.new_encryptor(string.bytes(data_key))
