@@ -7,7 +7,16 @@ import std.map
 import std.os
 import std.regex
 import std.string
-exports(check_version, check_artifacts, check_packages, check_link_identity, check_import_library, host_slot)
+
+// A file's SHA-256 as (hex, err), what cryptography.sha256_file was until
+// Aether 0.967.0 removed it (std.cryptography no longer imports std.fs).
+// fs.read_binary is in every Aether, so this needs no newer floor.
+sha256_of(path: string) -> (string, string) {
+    data, _n, rerr = fs.read_binary(path)
+    if rerr != "" { return "", rerr }
+    return cryptography.sha256_hex(string.bytes(data))
+}
+exports(sha256_of, check_version, check_artifacts, check_packages, check_link_identity, check_import_library, host_slot)
 
 const PLATFORMS[] = ["linux-x86_64.so", "linux-arm64.so", "macos-x86_64.dylib", "macos-arm64.dylib",
     "windows-x86_64.dll", "windows-arm64.dll", "freebsd-x86_64.so", "linux-x86_64-musl.so", "linux-arm64-musl.so"]
@@ -242,7 +251,7 @@ check_version(root: string, tag: string) -> string {
 checksum(file: string) -> (string, string) {
     size, err = fs.size(file)
     if err != "" || size == 0 { return "", "missing or empty artifact: ${file}" }
-    digest = cryptography.sha256_file(file)!
+    digest = sha256_of(file)!
     sidecar = string.trim(fs.read("${file}.sha256")!)
     if regex.matches_lit("^${digest}\\s+\\Q${fs.path_basename(file)}\\E$", sidecar)! == 0 { return "", "checksum mismatch: ${file}" }
     return digest, ""

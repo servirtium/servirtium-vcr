@@ -22,7 +22,7 @@ check(ok: bool, detail: string) { if !ok { println("FAIL: ${detail}"); os.exit(1
 write_fixture(file: string, data: string) { check(fs.write_binary(file, string.bytes(data)) == "", "write ${file}") }
 asset(file: string, data: string) {
     write_fixture(file, data)
-    digest = cryptography.sha256_file(file)!
+    digest = artifacts.sha256_of(file)!
     write_fixture("${file}.sha256", "${digest}  ${fs.path_basename(file)}\n")
 }
 manifest(dist: string) {
@@ -32,7 +32,7 @@ manifest(dist: string) {
     for i in 0..fs.dir_list_count(entries) {
         name = fs.dir_list_get(entries, i)
         if string.starts_with(name, "libservirtium_vcr-") == 1 && string.ends_with(name, ".sha256") == 0 {
-            digest = cryptography.sha256_file("${dist}/${name}")!
+            digest = artifacts.sha256_of("${dist}/${name}")!
             strbuilder.append(out, "${digest}  ./${name}\n")
         }
     }
