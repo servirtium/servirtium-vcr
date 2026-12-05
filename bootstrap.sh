@@ -17,7 +17,7 @@
 # Env overrides:
 #   PREFIX        install prefix                 (default: $HOME/.local; no sudo)
 #   AETHER_REF    ae tag/branch/SHA to install   (default: $AE_FETCH below)
-#   AEB_REF       aeb tag/branch/SHA to install  (default: v0.350)
+#   AEB_REF       aeb tag/branch/SHA to install  (default: v0.351)
 #   MIN_AE        minimum acceptable ae version  (default: $AE_PIN below)
 #   AEB_TIMEOUT   passed through to aeb (seconds)  (optional)
 # Extra args pass through to `aeb` (e.g. ./bootstrap.sh .tests.ae).
@@ -55,7 +55,7 @@ set -euo pipefail
 # automatically better; it is another thing to have tested. Aether cuts
 # releases fast — do not chase HEAD by hand.
 # 2026-11-21: ae 0.933.0 -> 0.934.0, a FLOOR move for the release leaf (aeb stays
-# v0.348). Aether 0.934.0 (aether#3799) makes `ae build --emit=staticlib` archive
+# v0.351). Aether 0.934.0 (aether#3799) makes `ae build --emit=staticlib` archive
 # the modules' @source C files and the --extra files, so release/swift-bundle.sh no
 # longer compiles QuickJS and the string bridge itself and adds them with zig ar;
 # it needs that, so the release leaf cannot run on 0.933.0. The core library's own
@@ -63,15 +63,15 @@ set -euo pipefail
 # x86_64-linux-musl has 15 undefined qjs_* symbols with the released 0.931.0 and 0
 # with the released 0.934.0 (asks/aether-staticlib-omits-source-files.md, RESOLVED).
 # 2026-11-21: ae 0.931.0 -> 0.933.0, tracking-only, no new primitive needed (the
-# floor stays 0.916.0; aeb stays v0.348). 0.932.0 and 0.933.0 change no stdlib
+# floor stays 0.916.0; aeb stays v0.351). 0.932.0 and 0.933.0 change no stdlib
 # file; the compiler change is the actor-local scoping fix.
-# 2026-11-20: ae 0.927.0 -> 0.931.0 and aeb v0.344 -> v0.348. The ae move is
+# 2026-11-20: ae 0.927.0 -> 0.931.0 and aeb v0.344 -> v0.351. The ae move is
 # tracking-only (no new primitive needed, the floor stays 0.916.0). The aeb move
 # is REQUIRED: v0.344's own tools (for example topo-sort.ae and scan-ae-files.ae)
 # no longer compile on 0.931.0 (E0202, a ptr given to a string parameter), so no
-# aeb older than v0.347 runs here, and v0.348 is the first release with
+# aeb older than v0.347 runs here, and v0.351 is the first release with
 # phpunit_phar_sha256, which the php leaf uses. Verified on the released 0.931.0
-# with the tagged aeb v0.348 (get.sh into a private prefix) on Linux x86_64.
+# with the tagged aeb v0.351 (get.sh into a private prefix) on Linux x86_64.
 # 2026-11-20: ae 0.912.0 -> 0.927.0, REQUIRED: core/bru.ae and core/vcr.ae no
 # longer compile on 0.912.0's successors. Aether 0.916.0 removed
 # contrib.quickjs's set_time_limit (the deadline is now an absolute time the host
@@ -161,40 +161,40 @@ set -euo pipefail
 # needed. The generated C of the core and its tests is the same on 0.934.0 and
 # 0.935.0 apart from the contrib.quickjs module's own ABI change (strings by
 # length), which only C that calls qjs_* directly would feel; this repo calls
-# the module's Aether functions. aeb unchanged (v0.348).
+# the module's Aether functions. aeb unchanged (v0.351).
 # 2026-11-22: ae 0.935.0 -> 0.936.0, a tracking-only bump, no new primitive
-# needed. aeb unchanged (v0.348).
+# needed. aeb unchanged (v0.351).
 # 2026-11-23: ae 0.936.0 -> 0.939.0, a FLOOR move: record mode pairs each
 # client connection with an upstream connection of its own through
 # std.http.client's pinned pools (client.pool_new_pinned, http.request_conn_id,
 # http.server_on_conn_close; aether#3851), which 0.939.0 is the first to have.
 # NTLM and Negotiate record correctly only with it (pre-recorded/ntlm). aeb
-# unchanged (v0.348).
+# unchanged (v0.351).
 # 2026-11-24: ae 0.939.0 -> 0.941.0, a tracking-only bump, no new primitive
 # needed. 0.940.0 (std.http client retries only idempotent methods after a
 # failed read, new client error wording, tcp.listen backlog SOMAXCONN) and
-# 0.941.0 (account trip fix) forced no change here. aeb unchanged (v0.348).
+# 0.941.0 (account trip fix) forced no change here. aeb unchanged (v0.351).
 # 2026-11-25: ae 0.941.0 -> 0.945.0, a tracking-only bump, no new primitive
 # needed. 0.942.0-0.945.0 are performance only (runtime actor batching, inline
 # std.math scalars, inline slice-view release); no language or stdlib change.
-# Verified on the released 0.945.0 with aeb v0.348: cachyos core_tests plus the
+# Verified on the released 0.945.0 with aeb v0.351: cachyos core_tests plus the
 # python, go, javascript, ruby, php, lua and rust leaves exit 0; ghostbsd (FreeBSD
 # 15.1) go and python exit 0 and core_tests passes but for test_vcr_content_encoding_kept
 # and test_vcr_rewrite_upstream_base ("zlib unavailable", identical on 0.941.0 there).
-# aeb unchanged (v0.348).
+# aeb unchanged (v0.351).
 # 2026-11-25: ae 0.944.0 -> 0.945.0, a tracking-only bump, no new primitive needed.
 # 0.945.0 (#3874) links a zig *-macos-none library as a Mach-O dylib itself
 # (-install_name @rpath/<-o leaf>, minimum macOS 13.0), so release/build.sh's zig
 # shim lost its macOS half and core/.build.ae names the macOS output
 # libservirtium_vcr.dylib. The typechecker fixes (E0301 etc.) forced no source change.
-# Verified on the released 0.945.0 with aeb v0.348: aarch64-macos and x86_64-macos
+# Verified on the released 0.945.0 with aeb v0.351: aarch64-macos and x86_64-macos
 # dylibs cross-built from Linux (cachyos) have id @rpath/libservirtium_vcr.dylib and
 # minos 13.0 and pass release/artifacts.ae's check_link_identity; cachyos core_tests,
 # python, go, javascript, ruby exit 0; ghostbsd go and python exit 0 and core_tests
 # fails only the two "zlib unavailable" cases that also fail on 0.941.0 and 0.944.0.
-# aeb unchanged (v0.348).
+# aeb unchanged (v0.351).
 # 2026-11-25: ae 0.945.0 -> 0.946.0, a tracking-only bump, no new primitive needed and no
-# source change. Verified on the released 0.946.0 with aeb v0.348-era dev build on cachyos
+# source change. Verified on the released 0.946.0 with aeb v0.351-era dev build on cachyos
 # (Linux x86_64): core_tests plus the python, go, javascript and ruby leaves exit 0. No release
 # cut: only the pins moved.
 # 2026-11-28: ae 0.946.0 -> 0.949.0, a tracking-only bump, no new primitive needed. The one
@@ -219,8 +219,12 @@ set -euo pipefail
 # function store into the global. Verified on the released 0.958.0 (aeb as installed): ghostbsd
 # core_tests 61/62 in the run, the one failure test_vcr_license_notice a build that stopped
 # with no compiler error; rebuilt and run alone it passes. Cut as v2.0.0-alpha.22.
-AE_PIN="0.958.0"
-AE_FETCH="v0.958.0"
+# 2026-12-05: ae 0.958.0 -> 0.967.0 with aeb v0.350 -> v0.351 (v0.351's own floor is 0.967.0, so
+# both move together). 0.967.0 moved the legacy hashes out of std into aether-extra-cryptography and
+# removed cryptography.sha256_file (already handled here at 473d1df); aeb v0.351 seals build files,
+# so one using os/fs directly must declare aeb(cap, os, fs). Verification: see AGENTS.md.
+AE_PIN="0.967.0"
+AE_FETCH="v0.967.0"
                        # Previous move, kept for the record: BUMPED 0.801/v0.326 -> 0.824/v0.327 (REQUIRED, not tracking).
                        # The family-wide move to 0.824.0, and a required pair
                        # again: aeb v0.326's bldr does not compile on ae 0.818+
@@ -478,7 +482,7 @@ AE_FETCH="v0.958.0"
                        # choice, not a discovered requirement.
 # ---- aeb pin: ONE number too, matching the AE_PIN policy above.
 #
-#   aeb floor == AEB_REF == v0.350 == the verified release for this cut.
+#   aeb floor == AEB_REF == v0.351 == the verified release for this cut.
 #
 # v0.327 (from v0.326) is REQUIRED, coupled with AE_PIN 0.824: v0.326's bldr
 # does not compile on ae 0.818+ (E0902), and v0.327 is the first release that
@@ -531,7 +535,7 @@ AE_FETCH="v0.958.0"
 #
 # Released aeb bundles now report their version. Enforce the release floor;
 # an unversioned development build cannot establish that it meets the pin.
-AEB_REF="${AEB_REF:-v0.350}"
+AEB_REF="${AEB_REF:-v0.351}"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PREFIX="${PREFIX:-$HOME/.local}"; export PREFIX

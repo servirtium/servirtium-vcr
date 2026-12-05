@@ -166,7 +166,7 @@ tapes (see "Bruno" below); both return `""` or the error.
 The build runner is **aeb** (sibling repo `../aeb`; its `AGENTS.md` is the deep
 reference). Quick facts:
 
-- Manage Aether with `ae version install 0.958.0` and `ae version use 0.958.0`;
+- Manage Aether with `ae version install 0.967.0` and `ae version use 0.967.0`;
   check `ae version` confirms matching `ae`/`aetherc`. Use the version manager
   for upgrades rather than manually downloading toolchain archives. If aeb picks
   an older private compiler, pass `AETHER=/absolute/path/to/selected/ae`.
@@ -194,7 +194,7 @@ reference). Quick facts:
   a leaf "passes silently", read the log for the body's `println`.
 - **Never run two top-level `aeb` invocations concurrently** — they clobber the
   shared `target/_ae_build_all` workspace. Run leaves sequentially.
-- **The Aether pin is 0.958.0**: `AE_PIN` == `AE_FETCH` in `bootstrap.sh` and
+- **The Aether pin is 0.967.0**: `AE_PIN` == `AE_FETCH` in `bootstrap.sh` and
   `AETHER_REF` in `release/toolchain.env`, a published release.
 
 ## GhostBSD (FreeBSD) lane
@@ -230,6 +230,7 @@ the Aether PR #3624 build, which shipped as 0.898.0).
   below; on the 0.898.0 code (PR #3624) every leaf that can run here passes
   (core_tests 36/36). Re-checked on the 0.898.0 + v0.344 release: core_tests
   and go green with no shim.
+- **2026-12-05 re-pin, ae 0.967.0 + aeb v0.351** (private prefix `~/aether-lab/agents/aeb351-svcr/prefix`, `get.sh` run with a PATH that has no other aeb, else it skips the install; also `unset AETHER_HOME` or point it at the prefix): ghostbsd core_tests 62/62, go and python leaves green; cachyos core_tests 62/62, go, python and java leaves green. The build files already declared what aeb v0.351 seals; no source change.
 - **Cannot run here**: lfe (pkg LFE 2.2.0's `lfe_init` calls
   `user_drv:start(#{initial_shell => noshell})`, which OTP 28 rejects with
   `badkey input`, so every `lfe -noshell -eval ...` dies; LFE/OTP, not
@@ -1109,7 +1110,7 @@ process launchers; the shared fixture itself stays language-neutral.
 - **base64 lives in `std.encoding`, not `std.cryptography` (ae 0.4x).** (This is
   the last primitive anyone could name as a hard ae requirement, and it used to
   BE the `AE_PIN` floor. It no longer is — `AE_PIN` == `AE_FETCH` == the one ae
-  require, currently 0.958.0.) ae 0.413
+  require, currently 0.967.0.) ae 0.413
   moved it and changed `base64_decode` to a `string!` error-union; libservirtium_vcr's
   `decode_base64_body` uses `encoding.base64_decode`. If a fresh ae build fails
   with "Undefined function 'cryptography.base64_decode'", something reintroduced
