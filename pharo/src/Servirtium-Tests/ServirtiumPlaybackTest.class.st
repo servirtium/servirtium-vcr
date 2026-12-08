@@ -53,6 +53,17 @@ ServirtiumPlaybackTest >> testOpenStartStopFiftyTimesAndDoubleStopIsHarmless [
 		server stop ]
 ]
 
+{ #category : 'running' }
+ServirtiumPlaybackTest >> defaultTimeLimit [
+	"Opening and stopping a playback server costs about 200 ms in the core, so
+	 the fifty-cycle lifecycle test needs ~10 s: longer than SUnit's default
+	 limit. Give that one test a larger limit instead of shrinking it."
+
+	^ testSelector == #testOpenStartStopFiftyTimesAndDoubleStopIsHarmless
+		ifTrue: [ 120 seconds ]
+		ifFalse: [ super defaultTimeLimit ]
+]
+
 { #category : 'tests' }
 ServirtiumPlaybackTest >> testFlagsAPathMismatchViaDiagnostics [
 

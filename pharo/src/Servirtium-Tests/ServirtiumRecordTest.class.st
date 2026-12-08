@@ -145,14 +145,14 @@ ServirtiumRecordTest >> testFailIfChangedThrowsWhenAReRecordDrifts [
 		startThenDo: [ :first | ZnClient new get: first baseUrl , '/x'. first commit ].
 	self assert: tape asFileReference exists.
 
-	"Re-record with a changed upstream — stop must raise, while still
+	"Re-record with a changed upstream — commit must raise, while still
 	 writing the new tape for git diff."
 	upstream onRequestRespond: [ :request | ZnResponse ok: (ZnEntity text: 'v2-changed') ].
 	[
 		| second |
 		second := (Servirtium record: tape upstream: self upstreamBase) failIfChanged; port: 0; start.
 		ZnClient new get: second baseUrl , '/x'.
-		self should: [ second stop ] raise: ServirtiumError ]
+		self should: [ second commit ] raise: ServirtiumError ]
 		value.
 	self assert: (tape asFileReference contents includesSubstring: 'v2-changed')
 ]
