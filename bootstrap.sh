@@ -17,7 +17,7 @@
 # Env overrides:
 #   PREFIX        install prefix                 (default: $HOME/.local; no sudo)
 #   AETHER_REF    ae tag/branch/SHA to install   (default: $AE_FETCH below)
-#   AEB_REF       aeb tag/branch/SHA to install  (default: v0.352)
+#   AEB_REF       aeb tag/branch/SHA to install  (default: v0.353)
 #   MIN_AE        minimum acceptable ae version  (default: $AE_PIN below)
 #   AEB_TIMEOUT   passed through to aeb (seconds)  (optional)
 # Extra args pass through to `aeb` (e.g. ./bootstrap.sh .tests.ae).
@@ -482,11 +482,15 @@ AE_FETCH="v0.967.0"
                        # choice, not a discovered requirement.
 # ---- aeb pin: ONE number too, matching the AE_PIN policy above.
 #
-# v0.352 (2026-12-08): a tracking bump, no new primitive needed and no build-file
-# change. v0.352 skips up-to-date c, cpp, zig, dart and moonbit steps and works out
-# regen caps over a module's whole import closure; its floor is still Aether 0.967.0.
+# v0.353 (2026-12-08): a FLOOR move, not tracking: .svn_checkout.ae now calls
+# bldr.skip("svn not found"), which v0.352 does not have. v0.353 adds bldr.skip(reason)
+# and --strict-skips (a node that tested nothing shows SKIPPED and can fail a strict
+# run), and javac/kotlinc/scalac/groovyc/clojure AOT caches store only what the step
+# produced; its floor is still Aether 0.967.0.
 # Verified: the build compiles (see the commit).
-#   aeb floor == AEB_REF == v0.352 == the verified release for this cut.
+# v0.352 (2026-12-08): skips up-to-date c, cpp, zig, dart and moonbit steps and works
+# out regen caps over a module's whole import closure.
+#   aeb floor == AEB_REF == v0.353 == the verified release for this cut.
 #
 # v0.327 (from v0.326) is REQUIRED, coupled with AE_PIN 0.824: v0.326's bldr
 # does not compile on ae 0.818+ (E0902), and v0.327 is the first release that
@@ -539,7 +543,7 @@ AE_FETCH="v0.967.0"
 #
 # Released aeb bundles now report their version. Enforce the release floor;
 # an unversioned development build cannot establish that it meets the pin.
-AEB_REF="${AEB_REF:-v0.352}"
+AEB_REF="${AEB_REF:-v0.353}"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PREFIX="${PREFIX:-$HOME/.local}"; export PREFIX

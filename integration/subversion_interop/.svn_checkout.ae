@@ -28,14 +28,13 @@ const PORT = 18142
 const PLAYBACK = "http://127.0.0.1:18142/repos/asf/synapse/tags/3.0.0/modules/distribution/src/main/conf"
 
 aeb(cap, os) {
-    // svn must be present; skip cleanly otherwise.
-    have_svn = os.system("command -v svn >/dev/null 2>&1")
-    if have_svn != 0 {
-        println("subversion_interop(svn_checkout): SKIP — svn not found")
-        return 0
-    }
-
     bldr.build() {
+        // svn must be present; skip (recorded, and failable with --strict-skips) otherwise.
+        have_svn = os.system("command -v svn >/dev/null 2>&1")
+        if have_svn != 0 {
+            bldr.skip("svn not found")
+            return 0
+        }
         aether.program() {
             source("checkout_server.ae")
             output("checkout_server")
