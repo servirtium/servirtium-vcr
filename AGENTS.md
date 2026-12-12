@@ -166,7 +166,7 @@ tapes (see "Bruno" below); both return `""` or the error.
 The build runner is **aeb** (sibling repo `../aeb`; its `AGENTS.md` is the deep
 reference). Quick facts:
 
-- Manage Aether with `ae version install 0.967.0` and `ae version use 0.967.0`;
+- Manage Aether with `ae version install 0.984.0` and `ae version use 0.984.0`;
   check `ae version` confirms matching `ae`/`aetherc`. Use the version manager
   for upgrades rather than manually downloading toolchain archives. If aeb picks
   an older private compiler, pass `AETHER=/absolute/path/to/selected/ae`.
@@ -194,7 +194,7 @@ reference). Quick facts:
   a leaf "passes silently", read the log for the body's `println`.
 - **Never run two top-level `aeb` invocations concurrently** — they clobber the
   shared `target/_ae_build_all` workspace. Run leaves sequentially.
-- **The Aether pin is 0.967.0**: `AE_PIN` == `AE_FETCH` in `bootstrap.sh` and
+- **The Aether pin is 0.984.0**: `AE_PIN` == `AE_FETCH` in `bootstrap.sh` and
   `AETHER_REF` in `release/toolchain.env`, a published release.
 
 ## GhostBSD (FreeBSD) lane

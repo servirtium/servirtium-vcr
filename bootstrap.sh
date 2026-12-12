@@ -223,8 +223,9 @@ set -euo pipefail
 # both move together). 0.967.0 moved the legacy hashes out of std into aether-extra-cryptography and
 # removed cryptography.sha256_file (already handled here at 473d1df); aeb v0.351 seals build files,
 # so one using os/fs directly must declare aeb(cap, os, fs). Verification: see AGENTS.md.
-AE_PIN="0.967.0"
-AE_FETCH="v0.967.0"
+# 2026-12-12: ae 0.967.0 -> 0.984.0, a tracking bump (aeb stays v0.353).
+AE_PIN="0.984.0"
+AE_FETCH="v0.984.0"
                        # Previous move, kept for the record: BUMPED 0.801/v0.326 -> 0.824/v0.327 (REQUIRED, not tracking).
                        # The family-wide move to 0.824.0, and a required pair
                        # again: aeb v0.326's bldr does not compile on ae 0.818+
