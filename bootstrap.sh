@@ -224,8 +224,9 @@ set -euo pipefail
 # removed cryptography.sha256_file (already handled here at 473d1df); aeb v0.351 seals build files,
 # so one using os/fs directly must declare aeb(cap, os, fs). Verification: see AGENTS.md.
 # 2026-12-12: ae 0.967.0 -> 0.984.0, a tracking bump (aeb stays v0.353).
-AE_PIN="0.984.0"
-AE_FETCH="v0.984.0"
+# 2026-12-13: ae 0.984.0 -> 0.985.0, a tracking bump again (aeb stays v0.353).
+AE_PIN="0.985.0"
+AE_FETCH="v0.985.0"
                        # Previous move, kept for the record: BUMPED 0.801/v0.326 -> 0.824/v0.327 (REQUIRED, not tracking).
                        # The family-wide move to 0.824.0, and a required pair
                        # again: aeb v0.326's bldr does not compile on ae 0.818+
